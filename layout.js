@@ -71,8 +71,8 @@ html[lang="th"]{--font:'Archivo','Noto Sans Thai','Noto Sans Lao',system-ui,sans
   <ul class="wrap nav-list">
     <li class="nav-item"><a href="catalogue.html?cat=bikes">ລົດຖີບ</a>
       <div class="mega"><div class="wrap mega-inner">
-        <div><h4>ຕາມປະເພດ</h4><ul><li><a href="catalogue.html?cat=mtb">ພູເຂົາ</a></li><li><a href="catalogue.html?cat=road">ເສືອໝອບ</a></li><li><a href="catalogue.html?cat=city">ທົ່ວໄປ / City</a></li><li><a href="catalogue.html?cat=ebike">ໄຟຟ້າ</a></li></ul></div>
-        <div><h4>ເດັກ & ມືສອງ</h4><ul><li><a href="catalogue.html?cat=kids">ເດັກ</a></li><li><a href="catalogue.html?cat=used">ມືສອງ</a></li></ul></div>
+        <div><h4>ຕາມປະເພດ</h4><ul><li><a href="catalogue.html?cat=mtb">ລົດເສືອພູເຂົາ</a></li><li><a href="catalogue.html?cat=road">ລົດເສືອໝອບ / Gravel</a></li><li><a href="catalogue.html?cat=city">ລົດທົ່ວໄປ / City / ພັບ</a></li><li><a href="catalogue.html?cat=ebike">ລົດໄຟຟ້າ</a></li></ul></div>
+        <div><h4>ເດັກ & ມືສອງ</h4><ul><li><a href="catalogue.html?cat=kids">ລົດເດັກນ້ອຍ</a></li><li><a href="catalogue.html?cat=used">ມືສອງ</a></li></ul></div>
         <div><h4>ທັງໝົດ</h4><ul><li><a href="catalogue.html?cat=bikes">ລົດຖີບທຸກຄັນ</a></li></ul></div>
         <div></div>
         <a class="mega-feature" href="service.html"><b>ຊື້ລົດຖີບ ໄດ້ປັບຕັ້ງໃຫ້ພໍດີກັບຕົວ ຟຣີ</b><span>ເບິ່ງ Workshop</span></a>
@@ -89,9 +89,9 @@ html[lang="th"]{--font:'Archivo','Noto Sans Thai','Noto Sans Lao',system-ui,sans
     </li>
     <li class="nav-item"><a href="catalogue.html?cat=accessories">ອຸປະກອນ</a>
       <div class="mega"><div class="wrap mega-inner">
-        <div><h4>ຄວາມປອດໄພ</h4><ul><li><a href="catalogue.html?cat=lights">ໄຟ</a></li><li><a href="catalogue.html?cat=locks">ກະແຈລັອກ</a></li></ul></div>
-        <div><h4>ບຳລຸງຮັກສາ</h4><ul><li><a href="catalogue.html?cat=tools">ສູບລົມ ເຄື່ອງມື ນ້ຳມັນ</a></li></ul></div>
-        <div><h4>ການເດີນທາງ</h4><ul><li><a href="catalogue.html?cat=travel">ກະເປົາ ກະຕິກ ຂາຈັບ</a></li></ul></div>
+        <div><h4>ຄວາມປອດໄພ</h4><ul><li><a href="catalogue.html?cat=lights">ໄຟ</a></li><li><a href="catalogue.html?cat=locks">ລັອກລົດ</a></li></ul></div>
+        <div><h4>ບຳລຸງຮັກສາ</h4><ul><li><a href="catalogue.html?cat=tools">ສູບລົມ & ເຄື່ອງມື</a></li><li><a href="catalogue.html?cat=care">ນ້ຳຢາ ນ້ຳມັນ & ທຳຄວາມສະອາດ</a></li></ul></div>
+        <div><h4>ການເດີນທາງ</h4><ul><li><a href="catalogue.html?cat=travel">ກະເປົາ ກະຕິກ ຂາຈັບ ໄມ</a></li><li><a href="catalogue.html?cat=nutrition">ອາຫານເສີມ & ດູແລຮ່າງກາຍ</a></li></ul></div>
         <div><h4>ອື່ນໆ</h4><ul><li><a href="catalogue.html?cat=acc-other">ອຸປະກອນອື່ນໆ</a></li><li><a href="catalogue.html?cat=accessories">ອຸປະກອນທັງໝົດ</a></li></ul></div>
         <a class="mega-feature" href="film.html"><b>ຟິມຫຸ້ມສີລົດຖີບ ເລືອກສີໄດ້ເອງ</b><span>ລອງອອກແບບ</span></a>
       </div></div>
@@ -167,9 +167,9 @@ html[lang="th"]{--font:'Archivo','Noto Sans Thai','Noto Sans Lao',system-ui,sans
       <div><small>ພາສາ</small><div class="sd-seg" role="group" aria-label="ພາສາ" translate="no"><button type="button" data-lang="lo">ລາວ</button><button type="button" data-lang="th">ไทย</button><button type="button" data-lang="en">EN</button></div></div>
       <div><small>ສະກຸນເງິນ</small><div class="sd-seg" role="group" aria-label="ສະກຸນເງິນ" translate="no"><button type="button" data-cur="LAK">₭ LAK</button><button type="button" data-cur="THB">฿ THB</button><button type="button" data-cur="USD">$ USD</button></div></div>
     </div>
-    <details><summary>ລົດຖີບ</summary><ul><li><a href="catalogue.html?cat=mtb">ພູເຂົາ</a></li><li><a href="catalogue.html?cat=road">ເສືອໝອບ</a></li><li><a href="catalogue.html?cat=city">ທົ່ວໄປ / City</a></li><li><a href="catalogue.html?cat=kids">ເດັກ</a></li><li><a href="catalogue.html?cat=ebike">ໄຟຟ້າ</a></li><li><a href="catalogue.html?cat=bikes">ທັງໝົດ</a></li></ul></details>
+    <details><summary>ລົດຖີບ</summary><ul><li><a href="catalogue.html?cat=mtb">ລົດເສືອພູເຂົາ</a></li><li><a href="catalogue.html?cat=road">ລົດເສືອໝອບ / Gravel</a></li><li><a href="catalogue.html?cat=city">ລົດທົ່ວໄປ / City / ພັບ</a></li><li><a href="catalogue.html?cat=kids">ລົດເດັກນ້ອຍ</a></li><li><a href="catalogue.html?cat=ebike">ລົດໄຟຟ້າ</a></li><li><a href="catalogue.html?cat=bikes">ທັງໝົດ</a></li></ul></details>
     <details><summary>ອາໄຫຼ່</summary><ul><li><a href="catalogue.html?cat=drivetrain">ລະບົບຂັບ & ເກຍ</a></li><li><a href="catalogue.html?cat=brake">ເບຣກ</a></li><li><a href="catalogue.html?cat=wheel">ລໍ້ & ຢາງ</a></li><li><a href="catalogue.html?cat=cockpit">ແຮນ ເບາະ ບັນໄດ</a></li><li><a href="catalogue.html?cat=frame">ເຟຣມ & ໂຊັກ</a></li><li><a href="catalogue.html?cat=parts-other">ອາໄຫຼ່ອື່ນໆ</a></li><li><a href="catalogue.html?cat=parts">ທັງໝົດ</a></li></ul></details>
-    <details><summary>ອຸປະກອນ</summary><ul><li><a href="catalogue.html?cat=lights">ໄຟ</a></li><li><a href="catalogue.html?cat=locks">ກະແຈລັອກ</a></li><li><a href="catalogue.html?cat=tools">ສູບລົມ ເຄື່ອງມື ນ້ຳມັນ</a></li><li><a href="catalogue.html?cat=travel">ກະເປົາ ກະຕິກ ຂາຈັບ</a></li><li><a href="catalogue.html?cat=acc-other">ອຸປະກອນອື່ນໆ</a></li><li><a href="catalogue.html?cat=accessories">ທັງໝົດ</a></li></ul></details>
+    <details><summary>ອຸປະກອນ</summary><ul><li><a href="catalogue.html?cat=lights">ໄຟ</a></li><li><a href="catalogue.html?cat=locks">ລັອກລົດ</a></li><li><a href="catalogue.html?cat=tools">ສູບລົມ & ເຄື່ອງມື</a></li><li><a href="catalogue.html?cat=care">ນ້ຳຢາ ນ້ຳມັນ & ທຳຄວາມສະອາດ</a></li><li><a href="catalogue.html?cat=travel">ກະເປົາ ກະຕິກ ຂາຈັບ ໄມ</a></li><li><a href="catalogue.html?cat=nutrition">ອາຫານເສີມ & ດູແລຮ່າງກາຍ</a></li><li><a href="catalogue.html?cat=acc-other">ອຸປະກອນອື່ນໆ</a></li><li><a href="catalogue.html?cat=accessories">ທັງໝົດ</a></li></ul></details>
     <details><summary>ເຄື່ອງນຸ່ງ</summary><ul><li><a href="catalogue.html?cat=helmet">ໝວກກັນກະທົບ</a></li><li><a href="catalogue.html?cat=apparel">ເສື້ອ ຖົງມື ເກີບ</a></li></ul></details>
     <details><summary>Outdoor/Lifestyle</summary><ul><li><a href="catalogue.html?cat=camping">ແຄມປິ້ງ & ເດີນປ່າ</a></li><li><a href="catalogue.html?cat=lifestyle-wear">ເສື້ອຜ້າ Lifestyle</a></li><li><a href="catalogue.html?cat=lifestyle-gear">ກະເປົາ ແກ້ວ & ຂອງໃຊ້</a></li><li><a href="catalogue.html?cat=outdoor-other">Outdoor ອື່ນໆ</a></li><li><a href="catalogue.html?cat=outdoor">ທັງໝົດ</a></li></ul></details>
     <a class="d-link" href="service.html">Workshop</a>
@@ -239,7 +239,7 @@ function sdImgUrl(s){
   };
 })();
 
-const SUBS = {"mtb": ["bikes", "ພູເຂົາ"], "road": ["bikes", "ເສືອໝອບ"], "city": ["bikes", "ທົ່ວໄປ / City"], "kids": ["bikes", "ເດັກ"], "ebike": ["bikes", "ໄຟຟ້າ"], "used": ["used", "ມືສອງ"], "drivetrain": ["parts", "ລະບົບຂັບ & ເກຍ"], "brake": ["parts", "ເບຣກ"], "wheel": ["parts", "ລໍ້ & ຢາງ"], "cockpit": ["parts", "ແຮນ ເບາະ ບັນໄດ"], "frame": ["parts", "ເຟຣມ & ໂຊັກ"], "parts-other": ["parts", "ອາໄຫຼ່ອື່ນໆ"], "lights": ["accessories", "ໄຟ"], "locks": ["accessories", "ກະແຈລັອກ"], "tools": ["accessories", "ສູບລົມ ເຄື່ອງມື ນ້ຳມັນ"], "travel": ["accessories", "ກະເປົາ ກະຕິກ ຂາຈັບ"], "acc-other": ["accessories", "ອຸປະກອນອື່ນໆ"], "helmet": ["gear", "ໝວກກັນກະທົບ"], "apparel": ["gear", "ເສື້ອ ຖົງມື ເກີບ"], "camping": ["outdoor", "ແຄມປິ້ງ & ເດີນປ່າ"], "lifestyle-wear": ["outdoor", "ເສື້ອຜ້າ Lifestyle"], "lifestyle-gear": ["outdoor", "ກະເປົາ ແກ້ວ & ຂອງໃຊ້"], "outdoor-other": ["outdoor", "Outdoor ອື່ນໆ"]};
+const SUBS = {"mtb": ["bikes", "ລົດເສືອພູເຂົາ"], "road": ["bikes", "ລົດເສືອໝອບ / Gravel"], "city": ["bikes", "ລົດທົ່ວໄປ / City / ພັບ"], "kids": ["bikes", "ລົດເດັກນ້ອຍ"], "ebike": ["bikes", "ລົດໄຟຟ້າ"], "used": ["used", "ມືສອງ"], "drivetrain": ["parts", "ລະບົບຂັບ & ເກຍ"], "brake": ["parts", "ເບຣກ"], "wheel": ["parts", "ລໍ້ & ຢາງ"], "cockpit": ["parts", "ແຮນ ເບາະ ບັນໄດ"], "frame": ["parts", "ເຟຣມ & ໂຊັກ"], "parts-other": ["parts", "ອາໄຫຼ່ອື່ນໆ"], "lights": ["accessories", "ໄຟ"], "locks": ["accessories", "ລັອກລົດ"], "tools": ["accessories", "ສູບລົມ & ເຄື່ອງມື"], "care": ["accessories", "ນ້ຳຢາ ນ້ຳມັນ & ທຳຄວາມສະອາດ"], "travel": ["accessories", "ກະເປົາ ກະຕິກ ຂາຈັບ ໄມ"], "nutrition": ["accessories", "ອາຫານເສີມ & ດູແລຮ່າງກາຍ"], "acc-other": ["accessories", "ອຸປະກອນອື່ນໆ"], "helmet": ["gear", "ໝວກກັນກະທົບ"], "apparel": ["gear", "ເສື້ອ ຖົງມື ເກີບ"], "camping": ["outdoor", "ແຄມປິ້ງ & ເດີນປ່າ"], "lifestyle-wear": ["outdoor", "ເສື້ອຜ້າ Lifestyle"], "lifestyle-gear": ["outdoor", "ກະເປົາ ແກ້ວ & ຂອງໃຊ້"], "outdoor-other": ["outdoor", "Outdoor ອື່ນໆ"]};
 const GROUPS = {"bikes":"ລົດຖີບ","parts":"ອາໄຫຼ່","accessories":"ອຸປະກອນ","gear":"ເຄື່ອງນຸ່ງ","outdoor":"Outdoor/Lifestyle","used":"ມືສອງ"};
 const API_URL    = 'https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/web-api';
 const API_SECRET = 'SDdMc3wNjJEevs60n2oMQeGnuI';
