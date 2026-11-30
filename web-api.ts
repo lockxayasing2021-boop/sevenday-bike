@@ -1239,11 +1239,11 @@ function makeApp(ctx) {
     }
     var CAT_SHEET = "WebCategories";
     var SUBS = [
-      ["mtb", "bikes", "ຈັກຍານ › ພູເຂົາ"],
-      ["road", "bikes", "ຈັກຍານ › ເສືອໝອບ"],
-      ["city", "bikes", "ຈັກຍານ › ທົ່ວໄປ / City"],
-      ["kids", "bikes", "ຈັກຍານ › ເດັກ"],
-      ["ebike", "bikes", "ຈັກຍານ › ໄຟຟ້າ"],
+      ["mtb", "bikes", "ຈັກຍານ › ລົດເສືອພູເຂົາ"],
+      ["road", "bikes", "ຈັກຍານ › ລົດເສືອໝອບ / Gravel"],
+      ["city", "bikes", "ຈັກຍານ › ລົດທົ່ວໄປ / City / ພັບ"],
+      ["kids", "bikes", "ຈັກຍານ › ລົດເດັກນ້ອຍ"],
+      ["ebike", "bikes", "ຈັກຍານ › ລົດໄຟຟ້າ"],
       ["used", "used", "ຈັກຍານ › ມືສອງ"],
       ["drivetrain", "parts", "ອາໄຫຼ່ › ລະບົບຂັບ & ເກຍ"],
       ["brake", "parts", "ອາໄຫຼ່ › ເບຣກ"],
@@ -1254,7 +1254,10 @@ function makeApp(ctx) {
       ["lights", "accessories", "ອຸປະກອນ › ໄຟ"],
       ["locks", "accessories", "ອຸປະກອນ › ກະແຈລັອກ"],
       ["tools", "accessories", "ອຸປະກອນ › ສູບລົມ ເຄື່ອງມື ນ້ຳມັນ"],
-      ["travel", "accessories", "ອຸປະກອນ › ກະເປົາ ກະຕິກ ຂາຈັບ"],
+      ["travel", "accessories", "ອຸປະກອນ › ກະເປົາ ກະຕິກ ຂາຈັບ ໄມ"],
+      // 2026-11-30 (144): ໝວດໃໝ່ຕາມເຈົ້າຂອງ — Energy ແລະ Protection (ຄີມກັນແດດ/ຄີມຊາມົວ)
+      ["energy", "accessories", "ອຸປະກອນ › Energy"],
+      ["protection", "accessories", "ອຸປະກອນ › Protection"],
       ["acc-other", "accessories", "ອຸປະກອນ › ອື່ນໆ"],
       ["helmet", "gear", "ເຄື່ອງນຸ່ງ › ໝວກກັນກະທົບ"],
       ["apparel", "gear", "ເຄື່ອງນຸ່ງ › ເສື້ອ ຖົງມື ເກີບ"],
@@ -1285,6 +1288,9 @@ function makeApp(ctx) {
         [/เด็ก|ເດັກ|kid|balance/, "kids"],
         [/หมวก|ໝວກ|helmet/, "helmet"],
         [/เสื้อ|ເສື້ອ|กางเกง|ໂສ້ງ|ถุงมือ|ຖົງມື|รองเท้า|ເກີບ|แว่น|ແວ່ນ|glove|jersey|shoe|apparel/, "apparel"],
+        [/อาหารเสริม|ອາຫານເສີມ|เจล|ເຈວ|\bgel\b|energy|เกลือแร่|ເກືອແຮ່|electrolyte/, "energy"],
+        [/ครีม|ຄີມ|sunscreen|chamois|ชามัว|ຊາມົວ|protection/, "protection"],
+        [/น้ำยา|ນ້ຳຢາ|น้ำมัน|ນ້ຳມັນ|lube|wax|ແວັກ|ล้าง|ລ້າງ|จารบี|ຈາລະບີ|ຈາລາບີ|grease|sealant|สเปรย์|ສະເປ|cleaner/, "tools"],
         [/โซ่|ໂສ້|chain|เฟือง|ເຟືອງ|cassette|sprocket|ตีนผี|ຕີນຜີ|derail|สายเกียร์|ສາຍເກຍ|จาน|ຈານ|crank|เกียร์|ເກຍ|shifter|กะโหลก|ກະໂຫຼກ|bb/, "drivetrain"],
         [/เบรก|เบรค|ເບຣກ|ເບກ|brake|ผ้าเบรก|ຜ້າເບຣກ|ดิส|disc/, "brake"],
         [/ยาง|ຢາງ|ล้อ|ລໍ້|ขอบ|ຂອບ|ซี่|ຊີ່|ดุม|ດຸມ|tyre|tire|tube|wheel|rim|hub/, "wheel"],
@@ -1292,7 +1298,7 @@ function makeApp(ctx) {
         [/เฟรม|ເຟຣມ|โช้ค|โช๊ค|ໂຊັກ|fork|frame/, "frame"],
         [/ไฟ|ໄຟ|light|lamp/, "lights"],
         [/ล็อค|ล็อก|ລັອກ|lock|กุญแจ|ກະແຈ/, "locks"],
-        [/สูบ|ສູບ|pump|เครื่องมือ|ເຄື່ອງມື|tool|น้ำมัน|ນ້ຳມັນ|lube|ล้าง|ລ້າງ|จารบี|ຈາລະບີ|grease|ประแจ/, "tools"],
+        [/สูบ|ສູບ|pump|เครื่องมือ|ເຄື່ອງມື|tool|ประแจ/, "tools"],
         [/กระเป๋า|ກະເປົາ|กระติก|ກະຕິກ|ขาจับ|ຂາຈັບ|ไมล์|ໄມລ໌|bag|bottle|holder|computer|ตะแกรง|rack/, "travel"],
         [/อะไหล่|ອາໄຫຼ່|part/, "parts-other"],
         [/จักรยาน|ຈັກຍານ|รถถีบ|ລົດຖີບ|bike|bicycle/, "city"]
