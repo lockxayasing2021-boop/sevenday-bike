@@ -1,12 +1,12 @@
 {
- "t": "2026-12-02T17:54:19.540Z",
+ "t": "2026-12-03T19:27:54.935Z",
  "endpoint_host": "********f98becefc676855011fc164c.r2.cloudflarestorage.com",
  "endpoint_has_path": false,
  "bucket": "sevenday-media",
  "public_url": "https://img.sevendaybike.com",
  "uploaded": 0,
  "failed": 0,
- "total": 331,
- "want": 331,
+ "total": 329,
+ "want": 329,
  "errors": []
 }
