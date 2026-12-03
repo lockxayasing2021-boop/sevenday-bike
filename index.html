@@ -119,6 +119,10 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 .cat-circle{aspect-ratio:1;border-radius:50%;background:var(--grey-100);display:grid;place-items:center;margin-bottom:10px;transition:background .2s}
 .cat:hover .cat-circle{background:var(--grey-300)}
 .cat-circle svg{width:56%;height:auto}
+/* ຮູບສິນຄ້າຫຼັກໃນວົງໝວດ (ເຕີມດ້ວຍ JS) */
+.cat-circle{overflow:hidden}
+.cat-circle img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.cat:hover .cat-circle img{transform:scale(1.06)}
 .cat span{font-weight:700;font-size:14px;line-height:1.25;display:block}
 
 /* Promo tiles */
@@ -132,6 +136,13 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 .t-grey{background:var(--grey-100)}
 .t-line{border:2px solid var(--black)}
 .t-mid{background:#3A3A3A;color:var(--white)}
+/* ແຜ່ນໂປຣໂມທີ່ມີຮູບສິນຄ້າ */
+.tile.has-img{color:var(--white);background-color:#222;background-size:cover;background-position:center}
+.tile.has-img::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.55) 100%)}
+.tile.has-img svg.bg{display:none}
+.tile .trio{position:absolute;right:24px;bottom:24px;display:flex;gap:10px;width:52%;z-index:1}
+.tile .trio img{flex:1;min-width:0;aspect-ratio:1;object-fit:cover;background:#fff;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tile.has-trio svg.bg{display:none}
 .promo-lg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .promo-lg .tile{aspect-ratio:16/8;padding:32px}
 .promo-lg .tile b{font-size:clamp(24px,2.8vw,36px)}
@@ -330,23 +341,23 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 <section class="section wrap">
   <div class="sec-head"><h2>ໝວດຍອດນິຍົມ</h2><a href="catalogue.html">ເບິ່ງທັງໝົດ</a></div>
   <div class="cats">
-    <a class="cat" href="catalogue.html?cat=mtb"><div class="cat-circle"><svg viewBox="0 0 120 70"><use href="#i-mtb"/></svg></div><span>ລົດຖີບພູເຂົາ</span></a>
-    <a class="cat" href="catalogue.html?cat=road"><div class="cat-circle"><svg viewBox="0 0 120 70"><use href="#i-bike"/></svg></div><span>ລົດຖີບຖະໜົນ</span></a>
-    <a class="cat" href="catalogue.html?cat=kids"><div class="cat-circle"><svg viewBox="0 0 120 70"><use href="#i-kid"/></svg></div><span>ລົດຖີບເດັກ</span></a>
-    <a class="cat" href="catalogue.html?cat=ebike"><div class="cat-circle"><svg viewBox="0 0 120 70"><use href="#i-ebike"/></svg></div><span>ລົດຖີບໄຟຟ້າ</span></a>
-    <a class="cat" href="catalogue.html?cat=helmet"><div class="cat-circle"><svg viewBox="0 0 80 70"><use href="#i-helmet"/></svg></div><span>ໝວກກັນກະທົບ</span></a>
-    <a class="cat" href="catalogue.html?cat=lights"><div class="cat-circle"><svg viewBox="0 0 80 70"><use href="#i-light"/></svg></div><span>ໄຟລົດຖີບ</span></a>
-    <a class="cat" href="catalogue.html?cat=locks"><div class="cat-circle"><svg viewBox="0 0 80 70"><use href="#i-lock"/></svg></div><span>ກະແຈລັອກ</span></a>
-    <a class="cat" href="catalogue.html?cat=parts"><div class="cat-circle"><svg viewBox="0 0 80 70"><use href="#i-gear"/></svg></div><span>ອາໄຫຼ່</span></a>
-    <a class="cat" href="catalogue.html?cat=used"><div class="cat-circle"><svg viewBox="0 0 80 70"><use href="#i-used"/></svg></div><span>ມືສອງ</span></a>
+    <a class="cat" data-pick="mtb" href="catalogue.html?cat=mtb"><div class="cat-circle"><svg viewBox="0 0 120 70"><use href="#i-mtb"/></svg></div><span>ລົດຖີບພູເຂົາ</span></a>
+    <a class="cat" data-pick="road" href="catalogue.html?cat=road"><div class="cat-circle"><svg viewBox="0 0 120 70"><use href="#i-bike"/></svg></div><span>ລົດຖີບຖະໜົນ</span></a>
+    <a class="cat" data-pick="kids" href="catalogue.html?cat=kids"><div class="cat-circle"><svg viewBox="0 0 120 70"><use href="#i-kid"/></svg></div><span>ລົດຖີບເດັກ</span></a>
+    <a class="cat" data-pick="ebike" href="catalogue.html?cat=ebike"><div class="cat-circle"><svg viewBox="0 0 120 70"><use href="#i-ebike"/></svg></div><span>ລົດຖີບໄຟຟ້າ</span></a>
+    <a class="cat" data-pick="helmet" href="catalogue.html?cat=helmet"><div class="cat-circle"><svg viewBox="0 0 80 70"><use href="#i-helmet"/></svg></div><span>ໝວກກັນກະທົບ</span></a>
+    <a class="cat" data-pick="lights" href="catalogue.html?cat=lights"><div class="cat-circle"><svg viewBox="0 0 80 70"><use href="#i-light"/></svg></div><span>ໄຟລົດຖີບ</span></a>
+    <a class="cat" data-pick="locks" href="catalogue.html?cat=locks"><div class="cat-circle"><svg viewBox="0 0 80 70"><use href="#i-lock"/></svg></div><span>ກະແຈລັອກ</span></a>
+    <a class="cat" data-pick="parts" href="catalogue.html?cat=parts"><div class="cat-circle"><svg viewBox="0 0 80 70"><use href="#i-gear"/></svg></div><span>ອາໄຫຼ່</span></a>
+    <a class="cat" data-pick="used" href="catalogue.html?cat=used"><div class="cat-circle"><svg viewBox="0 0 80 70"><use href="#i-used"/></svg></div><span>ມືສອງ</span></a>
   </div>
 </section>
 
 <!-- SMALL PROMOS -->
 <section class="section wrap">
   <div class="promo-sm">
-    <a class="tile t-black" href="catalogue.html?cat=mtb"><b>ລົດຖີບພູເຂົາ<br>ພ້ອມລຸຍທາງຝຸ່ນ</b><span>ເລືອກຊື້</span><svg class="bg" viewBox="0 0 120 70" style="color:#fff"><use href="#i-mtb"/></svg></a>
-    <a class="tile t-grey" href="catalogue.html?cat=kids"><b>ລົດຖີບຄັນທຳອິດ<br>ຂອງລູກ</b><span>ເລືອກຕາມຄວາມສູງ</span><svg class="bg" viewBox="0 0 120 70"><use href="#i-kid"/></svg></a>
+    <a class="tile t-black" data-tile="mtb" href="catalogue.html?cat=mtb"><b>ລົດຖີບພູເຂົາ<br>ພ້ອມລຸຍທາງຝຸ່ນ</b><span>ເລືອກຊື້</span><svg class="bg" viewBox="0 0 120 70" style="color:#fff"><use href="#i-mtb"/></svg></a>
+    <a class="tile t-grey" data-tile="kids" href="catalogue.html?cat=kids"><b>ລົດຖີບຄັນທຳອິດ<br>ຂອງລູກ</b><span>ເລືອກຕາມຄວາມສູງ</span><svg class="bg" viewBox="0 0 120 70"><use href="#i-kid"/></svg></a>
     <a class="tile t-line" href="service.html"><span class="big">3</span><b>ແພັກເກດ Service<br>ເລືອກໄດ້ຕາມງົບ</b><span>ເບິ່ງລາຄາ</span></a>
     <a class="tile t-mid" href="film.html"><b>ຟິມຫຸ້ມສີ<br>80+ ສີ</b><span>ອອກແບບເອງ</span><svg class="bg" viewBox="0 0 120 70" style="color:#fff"><use href="#i-bike"/></svg></a>
   </div>
@@ -365,7 +376,7 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 <!-- LARGE PROMOS -->
 <section class="section wrap">
   <div class="promo-lg">
-    <a class="tile t-grey" href="catalogue.html?cat=accessories"><b>ໄຟ, ກະແຈ, ສູບລົມ<br>ຂອງຈຳເປັນທຸກທີ່ປັ່ນ</b><span>ເລືອກອຸປະກອນ</span><svg class="bg" viewBox="0 0 80 70"><use href="#i-light"/></svg></a>
+    <a class="tile t-grey" data-trio="lights,locks,tools" href="catalogue.html?cat=accessories"><b>ໄຟ, ກະແຈ, ສູບລົມ<br>ຂອງຈຳເປັນທຸກທີ່ປັ່ນ</b><span>ເລືອກອຸປະກອນ</span><svg class="bg" viewBox="0 0 80 70"><use href="#i-light"/></svg></a>
     <a class="tile t-black" href="service.html#book"><b>ຊ່າງປະຈຳຮ້ານ<br>ຮັບສ້ອມທຸກຍີ່ຫໍ້</b><span>ຈອງຄິວ Workshop</span><svg class="bg" viewBox="0 0 80 70" style="color:#fff"><use href="#i-wrench"/></svg></a>
   </div>
 </section>
@@ -526,6 +537,7 @@ function mapP(p){
     group: p.group || '', sub: p.sub || '',
     image: p.image || p.imageUrl || p.image_url || '',
     sizes: p.sizes || [],
+    media: Array.isArray(p.media) ? p.media.length : 0,
   };
 }
 const FALLBACK = [
@@ -542,7 +554,7 @@ async function loadProducts(quiet){
   if(!quiet) ['railFeatured','railLow','railAcc'].forEach(id=>document.getElementById(id).innerHTML = skeleton(5));
   let all = [];
   try{
-    const res  = await fetch(`${API_URL}?action=getProducts&secret=${API_SECRET}&limit=200`);
+    const res  = await fetch(`${API_URL}?action=getProducts&secret=${API_SECRET}&limit=1000`);
     const json = await res.json();
     const list = json.products || json.data?.products || json.data?.data || json.data || [];
     all = (Array.isArray(list)?list:[]).map(mapP).filter(p => {
@@ -554,12 +566,51 @@ async function loadProducts(quiet){
 
   const inStock = all.filter(p=>p.stock>0);
   const isAcc = p => p.group ? ['accessories','parts','gear'].includes(p.group) : /acc|helmet|light|lock|pump|ອຸປະກອນ|อุปกรณ์|อะไหล่|ອາໄຫຼ່|part/i.test(p.category);
-  products.featured = (inStock.filter(p=>p.image).concat(inStock.filter(p=>!p.image))).slice(0,10);
-  products.low      = inStock.filter(p=>p.stock<=2).slice(0,10);
-  products.acc      = all.filter(isAcc).slice(0,10);
+  const withImg = inStock.filter(p=>p.image), byPrice = (a,b)=>b.price-a.price;
+  const isBike = p => p.group==='bikes';
+  /* ສິນຄ້າແນະນຳ: ລົດຖີບກ່ອນ (ລາຄາສູງ→ຕ່ຳ) ແລ້ວສິນຄ້າອື່ນທີ່ມີຮູບ */
+  products.featured = withImg.filter(isBike).sort(byPrice).concat(withImg.filter(p=>!isBike(p))).slice(0,12);
+  /* ໃກ້ໝົດ: ເຄື່ອງນຸ່ງ / ໝວກ / ຖົງມື ທີ່ມີຮູບ (ໃກ້ໝົດກ່ອນ) */
+  const gear = withImg.filter(p=>p.group==='gear').sort((a,b)=>(a.stock<=2?0:1)-(b.stock<=2?0:1)||(b.media||0)-(a.media||0));
+  products.low = gear.length >= 4 ? gear.slice(0,12) : withImg.filter(p=>p.stock<=2).slice(0,12);
+  /* ອຸປະກອນ & ອາໄຫຼ່: ສິນຄ້າທີ່ຈັດໝວດແລ້ວ ແລະ ມີຮູບ */
+  products.acc = withImg.filter(p=>['parts','accessories'].includes(p.group) && p.sub && !/other/.test(p.sub)).slice(0,12);
   if (!products.low.length) products.low = inStock.slice(10,20);
-  if (!products.acc.length) products.acc = inStock.slice(-10);
+  if (!products.acc.length) products.acc = inStock.filter(isAcc).slice(0,10);
   renderRails();
+  renderPicks(all);
+}
+
+/* ── ຮູບສິນຄ້າຫຼັກ ໃນວົງໝວດ ແລະ ແຜ່ນໂປຣໂມ ── */
+const PICK = {
+  mtb: p=>p.sub==='mtb', road: p=>p.sub==='road', kids: p=>p.sub==='kids', ebike: p=>p.sub==='ebike',
+  helmet: p=>p.sub==='helmet', lights: p=>p.sub==='lights', locks: p=>p.sub==='locks', tools: p=>p.sub==='tools',
+  parts: p=>p.group==='parts', used: p=>p.group==='used',
+};
+/* ເລືອກສິນຄ້າທີ່ມີຮູບ: ມີສະຕັອກກ່ອນ ແລ້ວລາຄາສູງສຸດ */
+function pickFor(all, key, skip){
+  const f = PICK[key]; if (!f) return null;
+  const c = all.filter(p=>p.image && f(p) && !(skip||[]).includes(p.sku))
+    .sort((a,b)=>((b.stock>0)-(a.stock>0)) || b.price-a.price);
+  return c[0] || null;
+}
+function renderPicks(all){
+  const used = [];
+  document.querySelectorAll('[data-pick]').forEach(a => {
+    const p = pickFor(all, a.dataset.pick); if (!p) return;
+    a.querySelector('.cat-circle').innerHTML = `<img src="${hEsc(p.image)}" alt="${hEsc(p.name)}" loading="lazy">`;
+    used.push(p.sku);
+  });
+  document.querySelectorAll('[data-tile]').forEach(t => {
+    const p = pickFor(all, t.dataset.tile, used) || pickFor(all, t.dataset.tile); if (!p) return;
+    t.style.backgroundImage = `url('${p.image.replace(/'/g,'%27')}')`; t.classList.add('has-img');
+  });
+  document.querySelectorAll('[data-trio]').forEach(t => {
+    const ps = t.dataset.trio.split(',').map(k=>pickFor(all,k)).filter(Boolean); if (!ps.length) return;
+    t.querySelector('.trio')?.remove();
+    t.insertAdjacentHTML('beforeend', `<div class="trio">${ps.map(p=>`<img src="${hEsc(p.image)}" alt="${hEsc(p.name)}" loading="lazy">`).join('')}</div>`);
+    t.classList.add('has-trio');
+  });
 }
 
 /* ── Cart ── */
