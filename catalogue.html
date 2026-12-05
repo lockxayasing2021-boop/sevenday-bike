@@ -496,6 +496,7 @@ function filtered(){
 }
 function render(){
   const list=filtered(), shown=list.slice(0,state.shown);
+  if (state.q && window.sdTrack && ALL.length && window._sdQ !== state.q) { window._sdQ = state.q; sdTrack('search', { q: state.q, results: list.length }); }
   document.getElementById('count').textContent = `${list.length} ລາຍການ`;
   document.getElementById('applyN').textContent = list.length;
   document.querySelectorAll('.curLbl').forEach(e=>e.textContent=curSymbol());

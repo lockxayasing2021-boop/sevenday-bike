@@ -481,6 +481,7 @@ function show(raw, live){
   const m = (raw.media||[]).filter(m=>m&&m.url&&(m.type==='image'||m.embed)), mk = JSON.stringify(m)+'|'+P.image;
   window._catalog=[P, ...(window._catalog||[]).filter(x=>x.sku!==P.sku)];
   document.title = `${P.name} — Sevenday Bike`;
+  if (window.sdTrack && window._sdViewed !== P.sku) { window._sdViewed = P.sku; sdTrack('view_product', { sku: P.sku, name: P.name, value: P.price }); }
   LIVE = live;
   if(mk!==mediaKey){ mediaKey=mk; M=m; const keep=gi; renderGallery(); if(keep && keep<M.length) gGo(keep); }
   render();

@@ -188,6 +188,8 @@ html[lang="th"]{--font:'Archivo','Noto Sans Thai','Noto Sans Lao',system-ui,sans
   document.head.insertAdjacentHTML('beforeend', '<style id="sd-layout-css">' + CSS + '</style>');
   if (!document.querySelector('header.header')) document.body.insertAdjacentHTML('afterbegin', TOP);
   if (!document.querySelector('footer.footer')) document.body.insertAdjacentHTML('beforeend', BOTTOM);
+  /* ຕັ້ງຄ່າຄຸກກີ້ + ສະຖິຕິ (ເກັບສະເພາະເມື່ອລູກຄ້າຍອມຮັບ) */
+  if (!document.getElementById('sd-consent-js')) { const s = document.createElement('script'); s.id = 'sd-consent-js'; s.src = 'consent.js?v=1'; s.defer = true; document.head.appendChild(s); }
 })();
 
 /* ── ໂຫຼດໄວ: ສຳເນົາສິນຄ້າ + ຮູບ ຢູ່ໃນ GitHub Pages (data/catalog.json, img/p/*.webp)
@@ -428,6 +430,7 @@ function addItem(p, qty){
   const cart=getCart(); const row=cart.find(i=>i.sku===p.sku);
   if(row) row.qty+=qty||1; else cart.push({sku:p.sku,name:p.name,price:p.price,qty:qty||1,image:p.image||'',category:p.category||''});
   setCart(cart); toast(`ເພີ່ມ ${p.name} ໃສ່ກະຕ່າແລ້ວ <a href="cart.html">ເບິ່ງກະຕ່າ</a>`);
+  if (window.sdTrack) sdTrack('add_to_cart', { sku: p.sku, name: p.name, value: (+p.price || 0) * (qty || 1) });
 }
 function quickAdd(enc){ const sku=decodeURIComponent(enc); const p=window._catalog.find(x=>x.sku===sku); if(p) addItem(p,1); }
 

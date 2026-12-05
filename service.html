@@ -657,6 +657,7 @@ async function book(e){
       service: pk, notes:'ຈອງຜ່ານເວັບໄຊ',
       ...(qFail ? {} : { queue: { date: qDate, period: qPer } })
     });
+    if (window.sdTrack) sdTrack('book_repair', { name: 'Service ' + pk });
     const [y, m, dd] = date.split('-'), when = `${EN_DOW[new Date(date + 'T12:00:00Z').getUTCDay()]}, ${+dd} ${MON[+m - 1]} ${y}`;
     $('bookBox').innerHTML = qFail
       ? `<div class="done"><b>ຈອງຄິວແລ້ວ</b><p>ເລກທີ່ການຈອງ</p><div class="id">${d.job_id||'—'}</div><p>Service ${pEsc(pk)} · <span translate="no">${when}</span> · ${pEsc(slot)}<br>ຮ້ານຈະໂທ ຫຼື WhatsApp ຢືນຢັນພາຍໃນ 2 ຊົ່ວໂມງ</p></div>`
