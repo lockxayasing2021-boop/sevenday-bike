@@ -489,6 +489,7 @@ async function placeOrder(){
       return fail(`ບັນທຶກຄຳສັ່ງຊື້ບໍ່ສຳເລັດ (${e.message}). ${cons?'ຍົກເລີກການລັອກສິນຄ້າຝາກຂາຍໃຫ້ແລ້ວ. ':''}ລອງອີກຄັ້ງ ຫຼື <a data-shop="whatsapp" style="text-decoration:underline">ສົ່ງ WhatsApp ຫາຮ້ານ</a>`);
     }
   }
+  if (window.sdTrack) sdTrack('purchase', { value: getCart().reduce((s,i)=>s+(+i.price||0)*(i.qty||1),0) });
   setCart([]); try{sessionStorage.removeItem('sd_coupon');}catch(_){}
   showDone(bill,pay,t.totalN,cons,t);
 }
