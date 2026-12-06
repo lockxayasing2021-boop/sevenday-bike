@@ -421,10 +421,10 @@ main.wrap{padding-top:8px}
     <div class="pkc" id="basic"><h3>Basic</h3><div class="pr">₭80,000</div><div class="tm">ໃຊ້ເວລາ ~1 ຊົ່ວໂມງ</div>
       <ul><li>ກວດ ແລະ ປັບເບຣກ</li><li>ປັບເກຍໃຫ້ປ່ຽນລື່ນ</li><li>ເຕີມລົມຢາງ ຕາມມາດຕະຖານ</li><li>ຫຼໍ່ລື່ນໂສ້</li><li>ກວດຄວາມແໜ້ນນັອດທັງຄັນ</li></ul>
       <a class="btn btn-line" href="#book" onclick="pickPk('Basic')">ຈອງ Basic</a></div>
-    <div class="pkc pop" id="standard" data-pop="ນິຍົມທີ່ສຸດ"><h3>Standard</h3><div class="pr">₭200,000</div><div class="tm">ໃຊ້ເວລາ ~1 ມື້</div>
+    <div class="pkc pop" id="standard" data-pop="ນິຍົມທີ່ສຸດ"><h3>Standard</h3><div class="pr">₭200,000</div><div class="tm">ໃຊ້ເວລາ ~2 ຊົ່ວໂມງ</div>
       <ul><li class="inh">ທຸກຢ່າງໃນ Basic</li><li>ລ້າງລະບົບຂັບ (ໂສ້ ເຟືອງ ຈານ)</li><li>ຕັ້ງສູນລໍ້ (ດັດລໍ້)</li><li>ກວດແບຣິ່ງ ດຸມ ຄໍ ກະໂຫຼກ</li><li>ລ້າງລົດຖີບທັງຄັນ</li></ul>
       <a class="btn btn-black" href="#book" onclick="pickPk('Standard')">ຈອງ Standard</a></div>
-    <div class="pkc" id="ultimate"><h3>Ultimate</h3><div class="pr">₭500,000</div><div class="tm">ໃຊ້ເວລາ 2–3 ມື້</div>
+    <div class="pkc" id="ultimate"><h3>Ultimate</h3><div class="pr">₭500,000</div><div class="tm">ໃຊ້ເວລາ ~1 ມື້ (8 ຊົ່ວໂມງ)</div>
       <ul><li class="inh">ທຸກຢ່າງໃນ Standard</li><li>ຖອດລ້າງທັງຄັນ ທຸກຊິ້ນສ່ວນ</li><li>ອັດຈາລະບີແບຣິ່ງທັງໝົດ</li><li>ປ່ຽນສາຍເບຣກ ສາຍເກຍ</li><li>ບຳລຸງໂຊັກ (ຄ່າອາໄຫຼ່ແຍກ)</li></ul>
       <a class="btn btn-line" href="#book" onclick="pickPk('Ultimate')">ຈອງ Ultimate</a></div>
   </div>
@@ -636,7 +636,7 @@ $('qDays').addEventListener('click', e => { const b = e.target.closest('.qday');
 $('qPers').addEventListener('click', e => { const b = e.target.closest('.qper'); if (!b || b.disabled) return; qPer = b.dataset.p; renderQueue(); });
 document.addEventListener('langchange', renderQueue);
 loadQueue();
-// ແພັກເກດໃຊ້ເວລາຕ່າງກັນ (Basic 1 ຊມ. … Ultimate 2–3 ມື້) → ຄິດວັນວ່າງໃໝ່ເມື່ອປ່ຽນແພັກເກດ
+// ແພັກເກດໃຊ້ເວລາຕ່າງກັນ (Basic 1 ຊມ. · Standard 2 ຊມ. · Ultimate 8 ຊມ.) → ຄິດວັນວ່າງໃໝ່ເມື່ອປ່ຽນແພັກເກດ
 document.addEventListener('change', e => { if (e.target.name === 'pk' && !qFail) { $('qPers').innerHTML = ''; $('qNote').textContent = '…'; loadQueue(); } });
 
 async function book(e){
