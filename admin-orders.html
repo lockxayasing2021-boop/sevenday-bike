@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
+<script src="sd-api.js"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -104,7 +105,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--g3);padding:10px;font
 <div id="app"></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-const API_URL='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/web-api', API_SECRET='SDdMc3wNjJEevs60n2oMQeGnuI';
+const API_URL='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/web-api', API_SECRET=window.SD_API_KEY;
 let THB_TO_LAK=698;   // ອັດຕາຈາກ POS (ຕັ້ງຄ່າ → ອັດຕາແລກປ່ຽນ) — ໂຫຼດລຸ່ມນີ້
 fetch(`${API_URL}?action=getSettings&secret=${API_SECRET}`).then(r=>r.json()).then(j=>{ const v=+((j&&j.data)||{}).lak_to_thb; if(v>0&&v!==THB_TO_LAK){ THB_TO_LAK=v; try{ renderList(); if(sel) renderDetail(items.find(i=>i.id===sel)); }catch(_){} } }).catch(()=>{});
 const SHOP_NAME='Sevenday Bike';

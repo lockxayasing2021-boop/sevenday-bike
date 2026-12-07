@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
+<script src="sd-api.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -257,7 +258,7 @@ input,select,textarea{font:inherit}
 
 <script>
 const API_URL = 'https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/web-api';
-const API_SECRET = 'SDdMc3wNjJEevs60n2oMQeGnuI';
+const API_SECRET = window.SD_API_KEY;
 
 let token = (sessionStorage.getItem('sd_admin')||localStorage.getItem('sd_admin')||'');
 let events = [];
