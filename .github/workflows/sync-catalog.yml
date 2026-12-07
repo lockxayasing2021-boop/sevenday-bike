@@ -6,6 +6,7 @@ on:
   workflow_dispatch:             # ກົດ "Run workflow" ເອງໄດ້ / Apps Script ສັ່ງໄດ້
 permissions:
   contents: write
+  id-token: write          # 2026-12-07: ຢືນຢັນຕົວກັບ web-api ດ້ວຍ GitHub OIDC (ບໍ່ຕ້ອງມີຄີລັບ)
 concurrency:
   group: sync-catalog
   cancel-in-progress: false
@@ -23,7 +24,6 @@ jobs:
       - name: Sync
         env:
           API_URL: https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/web-api
-          API_SECRET: SDdMc3wNjJEevs60n2oMQeGnuI
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}

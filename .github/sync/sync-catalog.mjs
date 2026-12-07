@@ -8,7 +8,7 @@ import sharp from 'sharp';
 import { AwsClient } from 'aws4fetch';
 
 const ROOT = process.env.SITE_ROOT || process.cwd();
-const API = process.env.API_URL, SECRET = process.env.API_SECRET;
+const API = process.env.API_URL;
 const IMG_BASE = process.env.IMG_BASE || 'https://lh3.googleusercontent.com/d/';
 const OUT_JSON = path.join(ROOT, 'data/catalog.json'), IMG_DIR = path.join(ROOT, 'img/p');
 const SIZES = [600, 1200], BIG = 1920, CONC = 4, MAX_NEW = Number(process.env.MAX_NEW || 400);
@@ -19,10 +19,19 @@ const E = Object.fromEntries(Object.entries(process.env).map(([k, v]) => [k, /^R
       c: new AwsClient({ accessKeyId: E.R2_ACCESS_KEY_ID, secretAccessKey: E.R2_SECRET_ACCESS_KEY, service: 's3', region: 'auto' }) } : null;
 const R2_LIST = path.join(ROOT, 'data/r2-uploaded.json');
 
+// 2026-12-07: exportCatalog ເປັນຄຳສັ່ງແອັດມິນ → ຢືນຢັນຕົວດ້ວຍ GitHub Actions OIDC (aud = sevenday-web-api) ໃນ header x-sd-oidc
+async function oidcToken() {
+  const u = process.env.ACTIONS_ID_TOKEN_REQUEST_URL, t = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+  if (!u || !t) throw new Error('OIDC ບໍ່ພ້ອມ — ຕ້ອງມີ permissions: id-token: write');
+  const r = await fetch(u + '&audience=sevenday-web-api', { headers: { authorization: 'Bearer ' + t } });
+  const j = await r.json();
+  if (!j.value) throw new Error('OIDC token ບໍ່ໄດ້');
+  return j.value;
+}
 async function getJSON(url, tries = 3) {
   for (let i = 1; ; i++) {
     try {
-      const r = await fetch(url, { redirect: 'follow' });
+      const r = await fetch(url, { redirect: 'follow', headers: { 'x-sd-oidc': await oidcToken() } });
       const t = await r.text(); const j = JSON.parse(t);
       if (!j.ok) throw new Error(j.error || 'API error');
       return j.data;
@@ -42,7 +51,7 @@ async function getBytes(url) {
 }
 const stable = o => JSON.stringify(o, (k, v) => k === 't' ? undefined : v);
 
-const data = await getJSON(`${API}?action=exportCatalog&secret=${SECRET}`);
+const data = await getJSON(`${API}?action=exportCatalog`);
 const text = JSON.stringify(data);
 
 // ທຸກຮູບທີ່ໃຊ້ (Drive ID) + ຂະໜາດທີ່ຕ້ອງການ

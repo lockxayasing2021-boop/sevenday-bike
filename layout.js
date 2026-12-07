@@ -244,7 +244,7 @@ function sdImgUrl(s){
 const SUBS = {"mtb": ["bikes", "ລົດເສືອພູເຂົາ"], "road": ["bikes", "ລົດເສືອໝອບ / Gravel"], "city": ["bikes", "ລົດທົ່ວໄປ / City / ພັບ"], "kids": ["bikes", "ລົດເດັກນ້ອຍ"], "ebike": ["bikes", "ລົດໄຟຟ້າ"], "used": ["used", "ມືສອງ"], "drivetrain": ["parts", "ລະບົບຂັບ & ເກຍ"], "brake": ["parts", "ເບຣກ"], "wheel": ["parts", "ລໍ້ & ຢາງ"], "cockpit": ["parts", "ແຮນ ເບາະ ບັນໄດ"], "frame": ["parts", "ເຟຣມ & ໂຊັກ"], "parts-other": ["parts", "ອາໄຫຼ່ອື່ນໆ"], "lights": ["accessories", "ໄຟ"], "locks": ["accessories", "ລັອກລົດ"], "tools": ["accessories", "ສູບລົມ ເຄື່ອງມື ນ້ຳມັນ"], "travel": ["accessories", "ກະເປົາ ກະຕິກ ຂາຈັບ ໄມ"], "energy": ["accessories", "Energy"], "protection": ["accessories", "Protection"], "acc-other": ["accessories", "ອຸປະກອນອື່ນໆ"], "helmet": ["gear", "ໝວກກັນກະທົບ"], "apparel": ["gear", "ເສື້ອ ຖົງມື ເກີບ"], "camping": ["outdoor", "ແຄມປິ້ງ & ເດີນປ່າ"], "lifestyle-wear": ["outdoor", "ເສື້ອຜ້າ Lifestyle"], "lifestyle-gear": ["outdoor", "ກະເປົາ ແກ້ວ & ຂອງໃຊ້"], "outdoor-other": ["outdoor", "Outdoor ອື່ນໆ"]};
 const GROUPS = {"bikes":"ລົດຖີບ","parts":"ອາໄຫຼ່","accessories":"ອຸປະກອນ","gear":"ເຄື່ອງນຸ່ງ","outdoor":"Outdoor/Lifestyle","used":"ມືສອງ"};
 const API_URL    = 'https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/web-api';
-const API_SECRET = 'SDdMc3wNjJEevs60n2oMQeGnuI';
+const API_SECRET = window.SD_API_KEY;
 
 /* ── ຂໍ້ມູນຮ້ານ: ແກ້ໄຂບ່ອນນີ້ບ່ອນດຽວ ທຸກໜ້າຈະປ່ຽນຕາມ ── */
 const SHOP = {

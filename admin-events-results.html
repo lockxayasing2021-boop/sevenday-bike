@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<script src="sd-api.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -242,7 +243,7 @@ details summary::-webkit-details-marker{display:none}
 <script>
 const enDate = d => { if (!d) return ''; const x = new Date(String(d).slice(0, 10) + 'T00:00:00'); return isNaN(x) ? String(d) : x.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
 const API_URL = 'https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/web-api';
-const API_SECRET = 'SDdMc3wNjJEevs60n2oMQeGnuI';
+const API_SECRET = window.SD_API_KEY;
 let token = (sessionStorage.getItem('sd_admin')||localStorage.getItem('sd_admin')||'');
 let events = [], eventId = '', data = { results: [], missing: [], categories: [] }, cat = '', mode = 'clock';
 const $ = id => document.getElementById(id);

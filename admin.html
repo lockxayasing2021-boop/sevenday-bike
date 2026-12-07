@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
+<script src="sd-api.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -552,7 +553,7 @@ a{color:inherit;text-decoration:none}
 if (window.top !== window.self) window.top.location.href = location.href;   // ไม่ให้ hub ซ้อนกันใน iframe
 
 const API_URL = 'https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/web-api';
-const API_SECRET = 'SDdMc3wNjJEevs60n2oMQeGnuI';
+const API_SECRET = window.SD_API_KEY;
 const PAGES = {
   home:         { title: 'ภาพรวม' },
   site:         { title: 'ตั้งค่าหน้าเว็บ' },

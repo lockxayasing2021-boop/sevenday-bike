@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
+<script src="sd-api.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -97,7 +98,7 @@
 <script>
 /* Events API — names prefixed so they don't clash with layout.js */
 const EVT_API = 'https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/web-api';
-const EVT_KEY = 'SDdMc3wNjJEevs60n2oMQeGnuI';
+const EVT_KEY = window.SD_API_KEY;
 async function evtGet(params){
   const r = await fetch(EVT_API + '?' + new URLSearchParams({ secret: EVT_KEY, ...params }));
   const j = await r.json();
