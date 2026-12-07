@@ -20,6 +20,10 @@ const ENV = (k) => {
 };
 const SB_URL = () => (ENV("SB_URL_OVERRIDE") || ENV("SUPABASE_URL") || "https://xukczixtojfmqhxepxwi.supabase.co").replace(/\/$/, "");
 const PUBLISHABLE = "sb_publishable_TA0izlxOFihCICchC93c9A_jk4k4Bb6";
+// 2026-12-07 ຄວາມປອດໄພ (POS 153-157): ເອີ້ນ DB ດ້ວຍ service role (anon ເອີ້ນ web_* ບໍ່ໄດ້ແລ້ວ) · ຄີສາທາລະນະ/ກະແຈ session ອ່ານຈາກ web_secrets
+const SERVICE_KEY = () => ENV("SUPABASE_SERVICE_ROLE_KEY");
+const INTERNAL_KEY = randomUUID() + randomUUID();
+let SESSION_KEY_CUR = "";
 const TZ_OFF = 7 * 3600 * 1e3;
 const R2 = () => ENV("R2_ENDPOINT") && ENV("R2_ACCESS_KEY_ID") && ENV("R2_SECRET_ACCESS_KEY") && ENV("R2_BUCKET") && ENV("R2_PUBLIC_URL") ? {
   endpoint: ENV("R2_ENDPOINT").trim().replace(/\/$/, ""),
@@ -63,7 +67,7 @@ async function rpcRaw(fn, args) {
   let res, tries = 0;
   for (; ; ) {
     try {
-      res = await fetch(SB_URL() + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: PUBLISHABLE, "content-type": "application/json" }, body: JSON.stringify(body) });
+      res = await fetch(SB_URL() + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: SERVICE_KEY(), authorization: "Bearer " + SERVICE_KEY(), "content-type": "application/json" }, body: JSON.stringify(body) });
       if (res.status >= 500 && tries < 1 && READ_RPC.test(fn)) {
         tries++;
         continue;
@@ -301,7 +305,10 @@ function makeEnv(ctx) {
       return "Supabase";
     }
   };
-  const PROP_ENV = { SESSION_KEY: () => ENV("WEB_SESSION_KEY") || (ctx.kv["p:SESSION_KEY"] == null ? null : String(ctx.kv["p:SESSION_KEY"])), SUPABASE_WEB_KEY: () => ENV("WEB_API_KEY"), GH_TOKEN: () => ENV("GH_TOKEN"), WEB_DATA_SOURCE: () => "supabase", EVT_DATA_SOURCE: () => null };
+  const PROP_ENV = { SESSION_KEY: () => {
+    if (!SESSION_KEY_CUR) throw new Error("SESSION_KEY_NOT_LOADED");
+    return SESSION_KEY_CUR;
+  }, ADMIN_PW: () => null, SUPABASE_WEB_KEY: () => ENV("WEB_API_KEY"), GH_TOKEN: () => ENV("GH_TOKEN"), WEB_DATA_SOURCE: () => "supabase", EVT_DATA_SOURCE: () => null };
   const props = {
     getProperty(k) {
       if (PROP_ENV[k]) return PROP_ENV[k]();
@@ -309,6 +316,7 @@ function makeEnv(ctx) {
       return v === void 0 || v === null ? null : String(v);
     },
     setProperty(k, v) {
+      if (k === "SESSION_KEY" || k === "ADMIN_PW") return this;
       ctx.kv["p:" + k] = String(v);
       ctx.kvOps.push({ key: "p:" + k, value: String(v) });
       return this;
@@ -493,7 +501,7 @@ const WEB_LIMITS = {
 };
 function webClean(v, key) {
   if (typeof v === "string") {
-    if (/image|base64|data_url|file/i.test(key)) return v;
+    if (/image|base64|data_url|file|^password$/i.test(key)) return v;
     v = v.replace(/[<>]/g, "").slice(0, 3e3);
     if (/^[=@]/.test(v) || /^[+\-]\s*[A-Za-z(]/.test(v)) v = "'" + v;
     return v;
@@ -1027,7 +1035,7 @@ function makeApp(ctx) {
   })(typeof window !== "undefined" ? window : globalThis);
   var _WEB_ = /* @__PURE__ */ function() {
     var SHEET_ID = "1dd-tdH6KwrXQOP7bSU9xBU982VsqbyR-CKwLm2AToho";
-    var WEB_SECRET = "SDdMc3wNjJEevs60n2oMQeGnuI";
+    var WEB_SECRET = INTERNAL_KEY;
     var NOTIFY_EMAIL = "Lock.xayasing2021@gmail.com";
     function _notify(subject, lines) {
       try {
@@ -1455,15 +1463,16 @@ function makeApp(ctx) {
         return false;
       }
     }
-    function adminLogin(body) {
-      var stored = PropertiesService.getScriptProperties().getProperty("ADMIN_PW");
-      if (!stored) return { ok: false, error: "ຍັງບໍ່ໄດ້ຕັ້ງລະຫັດແອັດມິນ — ແລ່ນ setAdminPassword ໃນ Apps Script ກ່ອນ" };
+    async function adminLogin(body) {
       if (_tooMany("admin")) return { ok: false, error: "ລອງຜິດຫຼາຍເກີນໄປ — ລໍ 15 ນາທີ" };
-      if (!_checkPw(String(body.password || ""), stored)) {
+      var pw = String(body.password || "");
+      // ກວດລະຫັດໃນຖານຂໍ້ມູນ (bcrypt) — edge ບໍ່ເຫັນ hash ອີກແລ້ວ
+      var R = pw ? await SB_WEB_.rpc("web_admin_login", { p_pw: pw }) : { ok: false };
+      if (R && R.code === "NO_ADMIN_PW") return { ok: false, error: "ຍັງບໍ່ໄດ້ຕັ້ງລະຫັດແອັດມິນ" };
+      if (!R || !R.ok) {
         _failed("admin");
         return { ok: false, error: "ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ" };
       }
-      if (_needsRehash(stored)) PropertiesService.getScriptProperties().setProperty("ADMIN_PW", _hashPw(String(body.password || "")));
       return { ok: true, token: _adminToken() };
     }
     function adminList(body) {
@@ -2482,18 +2491,13 @@ function makeApp(ctx) {
       if (!email || !password) throw new Error("email and password required");
       if (_tooMany(email)) return { ok: false, error: "ລອງລະຫັດຜິດຫຼາຍເກີນໄປ — ລໍ 15 ນາທີ ແລ້ວລອງໃໝ່" };
       if (SB_WEB_.on()) {
-        var U = await SB_WEB_.rpc("web_customer_find", { p_email: email });
-        if (!U || !_checkPw(password, U.pw)) {
+        // ກວດລະຫັດໃນຖານຂໍ້ມູນ (web_customer_login) — ຄືນແຕ່ ຜ່ານ/ບໍ່ຜ່ານ + ຂໍ້ມູນລູກຄ້າ, ບໍ່ຄືນ hash
+        var L = await SB_WEB_.rpc("web_customer_login", { p_email: email, p_pw: password });
+        if (!L || !L.ok || !L.customer) {
           _failed(email);
           return { ok: false, error: "ອີເມວ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ" };
         }
-        if (_needsRehash(U.pw)) {
-          try {
-            await SB_WEB_.rpc("web_customer_set_pw", { p_id: U.customer_id, p_hash: _hashPw(password) });
-          } catch (e) {
-            Logger.log("set_pw: " + e.message);
-          }
-        }
+        var U = L.customer;
         return _publicUser([U.customer_id, U.name, U.phone, U.points, "", U.email]);
       }
       var R = _rows(SN.CUSTOMERS), idx = -1;
@@ -2533,7 +2537,7 @@ function makeApp(ctx) {
       if (password.length < 6) return { ok: false, error: "ລະຫັດຜ່ານຕ້ອງມີ 6 ໂຕຂຶ້ນໄປ" };
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: "ຮູບແບບອີເມວບໍ່ຖືກຕ້ອງ" };
       if (SB_WEB_.on()) {
-        var RG = await SB_WEB_.rpc("web_customer_register", { p: { name, phone, email, pw: _hashPw(password) } });
+        var RG = await SB_WEB_.rpc("web_customer_register", { p: { name, phone, email, password } });
         if (!RG.ok) return { ok: false, error: RG.code === "EMAIL_EXISTS" ? "ອີເມວນີ້ມີບັນຊີແລ້ວ — ລອງເຂົ້າສູ່ລະບົບ" : "ເບີໂທນີ້ມີໃນລະບົບຮ້ານແລ້ວ — ຕິດຕໍ່ຮ້ານເພື່ອເປີດບັນຊີອອນລາຍ ແລະ ຮັບແຕ້ມເດີມ" };
         return _publicUser([RG.customer_id, RG.name, RG.phone, RG.points, "", RG.email]);
       }
@@ -3258,7 +3262,7 @@ function makeApp(ctx) {
     } };
     var EVT_SHEET_ID = "1Oqiqr5ludqoHHsKRnZi-Bi_GcAkV6MpOOdYlXDIbLLs";
     var POS_SHEET_ID = "1dd-tdH6KwrXQOP7bSU9xBU982VsqbyR-CKwLm2AToho";
-    var WEB_SECRET = "SDdMc3wNjJEevs60n2oMQeGnuI";
+    var WEB_SECRET = INTERNAL_KEY;
     var NOTIFY_EMAIL = "Lock.xayasing2021@gmail.com";
     var SITE_URL = "https://sevendaybike.com/";
     var SLIP_FOLDER = "Sevenday Event Slips";
@@ -5663,7 +5667,7 @@ function makeApp(ctx) {
   }
   function _webClean_(v, key) {
     if (typeof v === "string") {
-      if (/image|base64|data_url|file/i.test(key)) return v;
+      if (/image|base64|data_url|file|^password$/i.test(key)) return v;
       v = v.replace(/[<>]/g, "").slice(0, 3e3);
       if (/^[=@]/.test(v) || /^[+\-]\s*[A-Za-z(]/.test(v)) v = "'" + v;
       return v;
@@ -5685,7 +5689,7 @@ function makeApp(ctx) {
   function testEventsApi() {
     Logger.log("--- evt.getEvents ---");
     var r = JSON.parse(_EVT_.handleGet({
-      parameter: { action: "evt.getEvents", secret: "SDdMc3wNjJEevs60n2oMQeGnuI", status: "REGISTRATION_OPEN" },
+      parameter: { action: "evt.getEvents", secret: INTERNAL_KEY, status: "REGISTRATION_OPEN" },
       pathInfo: ""
     }).getContent());
     Logger.log(JSON.stringify(r));
@@ -6382,10 +6386,100 @@ function makeApp(ctx) {
   }
   return { doGet, doPost };
 }
+// ───── ປະຕູກວດສິດ (2026-12-07) ─────
+// • ຄີສາທາລະນະ: header x-sd-key (ບໍ່ຮັບໃນ query string ແລ້ວ) — ໃຊ້ໄດ້ແຕ່ຄຳສັ່ງສາທາລະນະ (ອ່ານສິນຄ້າ/ຕັ້ງຄ່າ, ສັ່ງຊື້, ຈອງ, ລົງທະບຽນ/ສະໝັກກິດຈະກຳ, ລັອກອິນ)
+// • ຄຳສັ່ງແອັດມິນ: ຕ້ອງມີ session ແອັດມິນ (ຈາກ adminLogin) ໃນ header x-sd-session
+// • ຄຳສັ່ງລູກຄ້າ (getCustomerOrders, evt.getMyEvents): ຕ້ອງມີ session ລູກຄ້າໃນ header x-sd-session
+// • exportCatalog: session ແອັດມິນ ຫຼື GitHub Actions OIDC (repo sevenday-bike) ໃນ header x-sd-oidc
+const ADMIN_ACTIONS = new Set([
+  "adminList", "adminUpdate", "saveSiteConfig", "mediaList", "mediaSave", "mediaUpload", "resolveVideo",
+  "queueAdmin", "queueSave", "queueBlock", "queueConfig", "rentalAdmin", "rentalAdminAck", "rentalAdminCancel", "exportCatalog",
+  "evt.createEvent", "evt.updateEvent", "evt.updateEventStatus", "evt.createCategory", "evt.updateCategory", "evt.verifyPayment",
+  "evt.assignBib", "evt.renumberBibs", "evt.checkIn", "evt.undoCheckIn", "evt.updateParticipant", "evt.logExport", "evt.getParticipants",
+  "evt.getEventStats", "evt.adminSummary", "evt.cancelRegistration", "evt.decideCategoryChange", "evt.deleteEvent", "evt.deleteCategory",
+  "evt.uploadCover", "evt.saveResults", "evt.deleteResult", "evt.publishResults"
+]);
+const CUSTOMER_ACTIONS = new Set(["getCustomerOrders", "evt.getMyEvents"]);
+const SECRETS = { v: null, at: 0 };
+async function edgeSecrets() {
+  if (SECRETS.v && Date.now() - SECRETS.at < 6e4) return SECRETS.v;
+  const v = await rpcRaw("web_edge_secrets", {});
+  if (!v || !v.session_key || !v.public_key) throw new Error("EDGE_SECRETS_MISSING");
+  SECRETS.v = v;
+  SECRETS.at = Date.now();
+  return v;
+}
+const b64u = (buf) => Buffer.from(buf).toString("base64").replace(/\+/g, "-").replace(/\//g, "_");
+function sameStr(a, b) {
+  const x = Buffer.from(String(a || "")), y = Buffer.from(String(b || ""));
+  return x.length === y.length && x.length > 0 && timingSafeEqual(x, y);
+}
+// ຄືນ payload ຂອງ token (ADMIN|exp ຫຼື custId|exp) ຖ້າລາຍເຊັນຖືກ ແລະ ຍັງບໍ່ໝົດອາຍຸ
+function readSession(token, key) {
+  try {
+    const t = String(token || "").split(".");
+    if (t.length !== 2) return null;
+    const payload = Buffer.from(t[0].replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
+    if (!sameStr(b64u(createHmac("sha256", Buffer.from(key, "utf8")).update(Buffer.from(payload, "utf8")).digest()), t[1])) return null;
+    const p = payload.split("|");
+    if (!(Date.now() < Number(p[1]))) return null;
+    return p[0];
+  } catch (_) {
+    return null;
+  }
+}
+const GH_JWKS = { keys: null, at: 0 };
+async function githubOidcOk(jwt) {
+  try {
+    const [h, p, s] = String(jwt || "").split(".");
+    if (!s) return false;
+    const head = JSON.parse(Buffer.from(h, "base64url").toString("utf8")), claims = JSON.parse(Buffer.from(p, "base64url").toString("utf8"));
+    if (head.alg !== "RS256") return false;
+    if (claims.iss !== "https://token.actions.githubusercontent.com" || claims.aud !== "sevenday-web-api") return false;
+    if (claims.repository !== "lockxayasing2021-boop/sevenday-bike" || !(claims.exp * 1e3 > Date.now())) return false;
+    if (!GH_JWKS.keys || Date.now() - GH_JWKS.at > 36e5) {
+      GH_JWKS.keys = (await (await fetch("https://token.actions.githubusercontent.com/.well-known/jwks")).json()).keys || [];
+      GH_JWKS.at = Date.now();
+    }
+    const jwk = GH_JWKS.keys.find((k) => k.kid === head.kid);
+    if (!jwk) return false;
+    const key = await crypto.subtle.importKey("jwk", { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true }, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, Buffer.from(s, "base64url"), new TextEncoder().encode(h + "." + p));
+  } catch (e) {
+    console.log("oidc: " + e.message);
+    return false;
+  }
+}
+// ຄືນ null = ຜ່ານ, ຫຼື Response ປະຕິເສດ
+async function gate(req, method, action, parameter, body) {
+  const S = await edgeSecrets();
+  SESSION_KEY_CUR = S.session_key;
+  const key = req.headers.get("x-sd-key") || "";
+  const okKey = sameStr(key, S.public_key) || !!S.legacy_key && (sameStr(key, S.legacy_key) || sameStr(parameter.secret, S.legacy_key) || sameStr(body.secret, S.legacy_key));
+  const oidc = action === "exportCatalog" && req.headers.get("x-sd-oidc") ? await githubOidcOk(req.headers.get("x-sd-oidc")) : false;
+  if (!okKey && !oidc) return json({ ok: false, error: "Unauthorized", code: 401 });
+  // ລຶບ secret/token ທີ່ສົ່ງມາທາງ query ຫຼື body — ໃຊ້ຄ່າຈາກ header ເທົ່ານັ້ນ (ໄລຍະປ່ຽນຜ່ານ: ຍັງຮັບ token ໃນ body ຖ້າບໍ່ມີ header)
+  const legacyTok = S.legacy_key ? body.token || parameter.token || "" : "";
+  delete parameter.secret;
+  delete body.secret;
+  delete parameter.token;
+  const token = req.headers.get("x-sd-session") || legacyTok || "";
+  delete body.token;
+  const who = token ? readSession(token, S.session_key) : null;
+  if (ADMIN_ACTIONS.has(action) && who !== "ADMIN" && !oidc) return json({ ok: false, error: "ADMIN_AUTH", code: 401 });
+  if (CUSTOMER_ACTIONS.has(action) && (!who || who === "ADMIN")) return json({ ok: false, error: "SESSION_EXPIRED", code: 401 });
+  if (who) {
+    if (method === "GET") parameter.token = token;
+    else body.token = token;
+  }
+  parameter.secret = INTERNAL_KEY;
+  if (method === "POST") body.secret = INTERNAL_KEY;
+  return null;
+}
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "content-type, authorization, apikey, x-client-info",
+  "Access-Control-Allow-Headers": "content-type, authorization, apikey, x-client-info, x-sd-key, x-sd-session, x-sd-oidc",
   "Access-Control-Max-Age": "86400"
 };
 const json = (o, status) => new Response(typeof o === "string" ? o : JSON.stringify(o), { status: status || 200, headers: { ...CORS, "content-type": "application/json; charset=utf-8" } });
@@ -6418,14 +6512,18 @@ async function handle(req) {
     }
   }
   const action = String((method === "GET" ? parameter.action : body.action) || "").trim();
-  if (action === "ping" && !parameter.secret) return json({ ok: true, data: { status: "ok", version: "edge-2" } });
+  if (action === "ping" && !parameter.secret && !req.headers.get("x-sd-key")) return json({ ok: true, data: { status: "ok", version: "edge-3" } });
   if (action === "pos.productImage" && method === "POST") return posProductImage(body);
   try {
+    const denied = await gate(req, method, action, parameter, body);
+    if (denied) return denied;
     if (method === "POST" && WEB_LIMITS[action]) {
       if (!await guard(action, body)) return json({ ok: false, code: 429, error: "ສົ່ງຫຼາຍເກີນໄປ — ກະລຸນາລໍຖ້າສັກຄູ່ ຫຼື ຕິດຕໍ່ຮ້ານທາງ WhatsApp" });
       body = webClean(body, "");
-      raw = JSON.stringify(body);
+      body.secret = INTERNAL_KEY;
+      if (body.token) body.token = String(body.token).replace(/^'/, "");
     }
+    if (method === "POST") raw = JSON.stringify(body);
     const e = { parameter, pathInfo: "", postData: method === "POST" ? { contents: raw, type: "text/plain" } : void 0 };
     const need = needsFor(action);
     for (let attempt = 0; attempt < 4; attempt++) {
