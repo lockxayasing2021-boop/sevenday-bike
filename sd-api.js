@@ -3,7 +3,7 @@
    • token ແອັດມິນ/ລູກຄ້າ → header x-sd-session (ບໍ່ສົ່ງໃນ URL/body)
    ໂຫຼດໄຟລ໌ນີ້ກ່ອນສະຄຣິບອື່ນທີ່ເອີ້ນ web-api — ມີຜົນສະເພາະ URL ຂອງ web-api ເທົ່ານັ້ນ */
 (function () {
-  var KEY = '__SD_PUBLIC_KEY__', PATH = '/functions/v1/web-api';
+  var KEY = 'sdp_2879875228065f1255772e95bdfa5f35e49a', PATH = '/functions/v1/web-api';
   var orig = window.fetch.bind(window);
   window.SD_API_KEY = KEY;
   window.fetch = function (input, init) {
