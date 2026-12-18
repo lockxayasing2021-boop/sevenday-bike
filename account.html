@@ -392,7 +392,7 @@ main.wrap{padding-top:8px}
 
 <section class="phero"><div class="wrap phero-in"><div><nav class="crumbs-h"><a href="index.html">ໜ້າຫຼັກ</a> / ບັນຊີຂອງຂ້ອຍ</nav><h1 id="uName">...</h1><p id="uMeta"></p><div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><div style="background:#fff;color:#000;padding:12px 18px"><b id="uPts" style="font-size:26px;font-weight:900;display:block;line-height:1">0</b><span style="font-size:13px">ແຕ້ມສະສົມ</span></div><button class="btn btn-line" onclick="logout()" style="height:auto">ອອກຈາກລະບົບ</button></div></div><svg class="phero-art" viewBox="0 0 120 70" aria-hidden="true" style="color:#fff"><use href="#i-bike"/></svg></div></section>
 <main class="wrap">
-  
+  <a class="btn btn-black" id="giftBtn" href="gift.html" hidden style="margin:20px 0 0;border-radius:0;height:auto;min-height:52px;padding:10px 24px"></a>
   <div class="tabs" role="tablist">
     <button class="on" data-t="orders">ປະຫວັດການສັ່ງຊື້</button><button data-t="repairs">ປະຫວັດການສ້ອມ</button><button data-t="points">ແຕ້ມສະສົມ</button><button data-t="consign" id="tabConsign" hidden></button><button data-t="corders" id="tabCOrders" hidden></button><button data-t="creq" id="tabCReq" hidden></button><button data-t="msg" id="tabMsg" hidden></button>
   </div>
@@ -783,6 +783,17 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&tab==='msg'&&cmCur&&!cmBusy) cmFetch(false).catch(()=>{}); });
 document.addEventListener('langchange',()=>{ cmTab(); if(tab==='msg'&&!cmBusy) renderMsg(); });
+/* ── ກາດຂູດສະມາຊິກໃໝ່ (POS 163) ── */
+async function loadGift(){
+  if(!user||!user.token) return;
+  try{
+    const r=await fetch('https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/reward-web?op=mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:user.token})});
+    const j=await r.json(), c=r.ok&&j.ok&&j.card; if(!c||!['issued','scratched'].includes(c.status)) return;
+    const L={issued:{lo:'ທ່ານມີກາດຂູດ 1 ໃບ — ແຕະເພື່ອເປີດ',th:'คุณมีการ์ดขูด 1 ใบ แตะเพื่อเปิด',en:'You have a scratch card. Tap to open it'},scratched:{lo:'ເບິ່ງຂອງຂວັນສະມາຊິກໃໝ່ຂອງທ່ານ',th:'ดูของขวัญสมาชิกใหม่ของคุณ',en:'See your new member gift'}}[c.status];
+    $('giftBtn').textContent=L[sdLang()]||L.lo; $('giftBtn').hidden=false;
+  }catch(_){}
+}
+loadGift();
 function logout(){ sessionStorage.removeItem('sd_user'); location.href='login.html'; }
 async function load(){
   try{ const d=await apiPost('getCustomerOrders',{token:user.token}); data={orders:d.orders||[],repairs:d.repairs||[],points:d.points??user.points}; }

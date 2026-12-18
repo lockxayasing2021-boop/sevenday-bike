@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<title>ຂອງຂວັນສະມາຊິກໃໝ່ — Sevenday Bike</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Noto+Sans+Lao:wght@400;600;800&family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{background:#000;color-scheme:dark}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#000;color:#fff;font:400 16px/1.6 'Archivo','Noto Sans Lao','Noto Sans Thai',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px 14px}
+.logo{font-weight:900;font-size:20px;text-decoration:none;letter-spacing:-.4px}
+.langs{display:flex;gap:2px}
+.langs button{min-width:44px;min-height:44px;color:#9a9a9a;font-size:14px}
+.langs button[aria-pressed=true]{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:5px}
+main{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;margin:0 auto;padding:16px 20px calc(28px + env(safe-area-inset-bottom));text-align:center}
+h1{font-size:30px;font-weight:800;line-height:1.35;text-wrap:balance}
+.sub{color:#b8b8b8;margin-top:4px;min-height:52px;text-wrap:balance}
+.card{position:relative;width:min(100%,340px);aspect-ratio:34/40;margin:14px 0 20px;background:#fff;color:#000;border-radius:14px;overflow:hidden}
+.prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 20px 24px}
+.prize svg{width:136px;height:136px}
+.pct{font-size:112px;font-weight:900;line-height:1;letter-spacing:-6px}.pct span{font-size:56px;letter-spacing:0}
+.pname{font-size:24px;font-weight:800;line-height:1.4}
+.code{font-size:24px;font-weight:800;letter-spacing:2px;background:#eee;border-radius:8px;padding:6px 14px;user-select:all;-webkit-user-select:all}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .5s}
+canvas.gone{opacity:0;pointer-events:none}
+.fleck{position:fixed;width:7px;height:5px;background:#b9bcc0;pointer-events:none;z-index:5}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:999px;padding:8px 20px;font-weight:800;text-decoration:none;background:#fff;color:#000}
+.btn.line{background:none;color:#fff;border:2px solid #fff}
+.link{min-height:44px;padding:0 12px;color:#b8b8b8;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.acts{width:min(100%,340px);display:flex;flex-direction:column;gap:10px;align-items:center}
+.small{font-size:14px;color:#b8b8b8}
+.won{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{transform:scale(.94)}}
+@media (max-height:700px){.card{width:min(100%,290px);margin:16px 0 14px}.prize svg{width:104px;height:104px}.pct{font-size:88px}h1{font-size:25px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="index.html">Sevenday Bike</a>
+  <div class="langs"><button data-l="lo">ລາວ</button><button data-l="th">ไทย</button><button data-l="en">EN</button></div></header>
+<main>
+  <h1 id="h" aria-live="polite"></h1><p class="sub" id="s"></p>
+  <div class="card" id="card" hidden><div class="prize" id="prize" aria-hidden="true"></div><canvas id="foil"></canvas></div>
+  <div class="acts" id="acts"></div>
+</main>
+<script>
+'use strict';
+const API='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/reward-web';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TX={
+  load:['ກຳລັງເປີດກາດ…','กำลังเปิดการ์ด…','Opening your card…'],
+  h:['ຂູດເບິ່ງຂອງຂວັນຂອງທ່ານ','ขูดดูของขวัญของคุณ','Scratch to see your gift'],
+  s:['ຂອບໃຈທີ່ມາເປັນສະມາຊິກ Sevenday ໃຊ້ນິ້ວຖູເທິງກາດ','ขอบคุณที่มาเป็นสมาชิก Sevenday ใช้นิ้วถูบนการ์ด','Thanks for joining Sevenday. Rub the card with your finger.'],
+  open:['ເປີດເລີຍ ບໍ່ຂູດ','เปิดเลย ไม่ขูด','Open without scratching'],
+  won:['ຍິນດີນຳ! ທ່ານໄດ້ຮັບ','ยินดีด้วย! คุณได้รับ','Congratulations! You got'],
+  gift:['ສະແດງໜ້ານີ້ໃຫ້ພະນັກງານ ເພື່ອຮັບຂອງທີ່ຮ້ານ','แสดงหน้านี้ให้พนักงาน เพื่อรับของที่ร้าน','Show this screen to our staff to collect it in store'],
+  disc:['ໃຊ້ໄດ້ 1 ບິນ ທີ່ຮ້ານ ຫຼື ໃນເວັບ ດ້ວຍເບີໂທທີ່ສະໝັກ','ใช้ได้ 1 บิล ที่ร้านหรือบนเว็บ ด้วยเบอร์โทรที่สมัคร','Good for one order, in store or online, with the phone number you signed up with'],
+  excl:['ບໍ່ລວມສິນຄ້າຝາກຂາຍ','ไม่รวมสินค้าฝากขาย','Consignment items not included'],
+  until:['ໃຊ້ໄດ້ຮອດ {d}','ใช้ได้ถึง {d}','Valid until {d}'],
+  shop:['ໃຊ້ໂຄ້ດຊື້ສິນຄ້າ','ใช้โค้ดซื้อสินค้า','Shop with this code'],
+  copy:['ຄັດລອກໂຄ້ດ','คัดลอกโค้ด','Copy code'], copied:['ຄັດລອກແລ້ວ','คัดลอกแล้ว','Copied'],
+  used:['ໃຊ້ຂອງຂວັນນີ້ແລ້ວ','ใช้ของขวัญนี้แล้ว','This gift has been used'],
+  exp:['ກາດນີ້ໝົດອາຍຸແລ້ວ','การ์ดนี้หมดอายุแล้ว','This card has expired'],
+  nf:['ບໍ່ພົບກາດນີ້','ไม่พบการ์ดนี้','We couldn’t find this card'], nfs:['ກວດລິ້ງອີກຄັ້ງ ຫຼື ຖາມພະນັກງານທີ່ຮ້ານ','ตรวจลิงก์อีกครั้ง หรือถามพนักงานที่ร้าน','Check the link, or ask our staff'],
+  err:['ເປີດກາດບໍ່ໄດ້','เปิดการ์ดไม่ได้','The card didn’t load'], errs:['ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່','ตรวจอินเทอร์เน็ตแล้วลองใหม่','Check your connection and try again'],
+  retry:['ລອງໃໝ່','ลองใหม่','Try again'], home:['ໄປໜ້າຫຼັກ','ไปหน้าหลัก','Go to the home page']
+};
+let lang='lo'; try{ lang=localStorage.getItem('sevenday_lang')||'lo'; }catch(_){}
+{ const q=new URLSearchParams(location.search).get('lang'); if(q) lang=q; } if(!['lo','th','en'].includes(lang)) lang='lo';
+const t=k=>TX[k][['lo','th','en'].indexOf(lang)];
+let card=null, view='load';
+const ICON={
+  bottle:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M43 6h14v9H43z"/><path d="M36 17h28v10H36z"/><path d="M33 30h34v15l-4 6 4 6v33a5 5 0 0 1-5 5H38a5 5 0 0 1-5-5V57l4-6-4-6z"/><path d="M42 64h16l-9 22" fill="none" stroke="#fff" stroke-width="5"/></svg>',
+  shirt:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 12c3 9 25 9 28 0l28 14-9 21-13-5v48H30V42l-13 5-9-21z"/><path d="M41 47h18L49 73" fill="none" stroke="#fff" stroke-width="5"/></svg>',
+  gift:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 34h36v18H10zM54 34h36v18H54zM15 58h31v34H15zM54 58h31v34H54z"/><path d="M50 31C40 4 18 16 30 29M50 31c10-27 32-15 20-2" fill="none" stroke="#000" stroke-width="6"/></svg>'
+};
+async function call(op,body){
+  const r=await fetch(API+'?op='+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok){ const e=new Error(j.code||'ERROR'); e.code=j.code; throw e; } return j.card;
+}
+async function load(){
+  view='load'; draw();
+  const ref=location.hash.slice(1); let user=null; try{ user=JSON.parse(sessionStorage.getItem('sd_user')||'null'); }catch(_){}
+  try{
+    if(ref) card=await call('get',{ref});
+    else if(user&&user.token){ card=await call('mine',{token:user.token}); if(!card){ location.replace('account.html'); return; } }
+    else { view='nf'; draw(); return; }
+    view=card.status; draw(); if(view==='issued') foil();
+  }catch(e){ view=e.code==='NOT_FOUND'||e.code==='SESSION_EXPIRED'?'nf':'err'; draw(); }
+}
+const day=()=>new Date(card.expiresAt).toLocaleDateString({lo:'en-GB',th:'th-TH',en:'en-GB'}[lang],{day:'numeric',month:lang==='lo'?'numeric':'long',year:'numeric',calendar:'gregory',timeZone:'Asia/Vientiane'});
+function draw(){
+  document.documentElement.lang=lang; document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
+  const has=card&&['issued','scratched','redeemed'].includes(view), A=$('acts'); $('card').hidden=!has;
+  if(has){
+    const open=view!=='issued', n=esc(card.name[lang]||card.name.lo);
+    $('prize').setAttribute('aria-hidden',String(!open));
+    $('prize').innerHTML=(card.kind==='discount'?'<div class="pct">'+Number(card.pct)+'<span>%</span></div>':ICON[card.icon]||ICON.gift)+'<div class="pname">'+n+'</div><div class="code">'+esc(card.code)+'</div>';
+  }
+  if(view==='issued'){ $('h').textContent=t('h'); $('s').textContent=t('s'); A.innerHTML='<button class="link" id="skip">'+t('open')+'</button>'; $('skip').onclick=reveal; return; }
+  if(view==='scratched'){
+    $('h').textContent=t('won'); $('s').textContent=t('until').replace('{d}',day());
+    A.innerHTML=card.kind==='gift'?'<p>'+t('gift')+'</p>'
+      :'<a class="btn" id="go" href="catalogue.html">'+t('shop')+'</a><button class="btn line" id="cp">'+t('copy')+'</button><p class="small">'+t('disc')+'<br>'+t('excl')+'</p>';
+    if($('go')) $('go').onclick=()=>{ try{ sessionStorage.setItem('sd_coupon',card.code); sessionStorage.setItem('sd_coupon_pct',card.pct); }catch(_){} };
+    if($('cp')) $('cp').onclick=async()=>{ try{ await navigator.clipboard.writeText(card.code); $('cp').textContent=t('copied'); }catch(_){ getSelection().selectAllChildren(document.querySelector('.code')); } };
+    return;
+  }
+  const M={load:['load'],redeemed:['used'],expired:['exp'],nf:['nf','nfs'],err:['err','errs']}[view]||['nf','nfs'];
+  $('h').textContent=t(M[0]); $('s').textContent=M[1]?t(M[1]):'';
+  A.innerHTML=view==='load'?'':view==='err'?'<button class="btn" id="re">'+t('retry')+'</button>':'<a class="btn line" href="index.html">'+t('home')+'</a>';
+  if($('re')) $('re').onclick=load;
+}
+document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ lang=b.dataset.l; try{ localStorage.setItem('sevenday_lang',lang); }catch(_){} draw(); });
+
+/* ── ແຜ່ນຟອຍ: ຂູດດ້ວຍນິ້ວ / ເມົ້າ · ຂູດຮອດ 50% = ເປີດໝົດ ── */
+let done=false;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function foil(){
+  const cv=$('foil'), W=cv.clientWidth, H=cv.clientHeight, d=Math.min(3,devicePixelRatio||1), g=cv.getContext('2d');
+  done=false; cv.classList.remove('gone'); cv.width=W*d; cv.height=H*d; g.scale(d,d);
+  const m=g.createLinearGradient(0,0,W,H); [[0,'#d9dbde'],[.3,'#a9adb2'],[.48,'#eceef0'],[.62,'#b3b7bb'],[1,'#8f9398']].forEach(s=>m.addColorStop(s[0],s[1]));
+  g.fillStyle=m; g.fillRect(0,0,W,H);
+  // ລາຍໂສ້ລົດຖີບ
+  g.save(); g.rotate(-.35); g.strokeStyle='rgba(0,0,0,.13)'; g.lineWidth=2;
+  for(let y=-H;y<H*2;y+=46) for(let x=-W;x<W*2;x+=34){ const o=(y/46&1)*17; g.beginPath(); g.arc(x+o,y,7,0,7); g.moveTo(x+o+10,y-4); g.lineTo(x+o+24,y-4); g.moveTo(x+o+10,y+4); g.lineTo(x+o+24,y+4); g.stroke(); }
+  g.restore();
+  g.fillStyle='#000'; g.textAlign='center'; g.font='900 '+W*.5+'px Archivo,sans-serif'; g.fillText('7',W/2,H*.6); g.font='900 '+W*.075+'px Archivo,sans-serif'; g.fillText('SEVENDAY BIKE',W/2,H*.72);
+  g.globalCompositeOperation='destination-out'; g.lineCap=g.lineJoin='round';
+  const R=W*.085, N=16, hit=new Set(); let last=null, tick=0;
+  const at=e=>{ const b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}; };
+  const rub=(a,b,e)=>{
+    g.lineWidth=R*2; g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b.x+.01,b.y); g.stroke();
+    const L=Math.hypot(b.x-a.x,b.y-a.y), k=Math.max(1,Math.ceil(L/(R/2)));
+    for(let i=0;i<=k;i++){ const x=a.x+(b.x-a.x)*i/k, y=a.y+(b.y-a.y)*i/k;
+      for(let c=0;c<N;c++) for(let r=0;r<N;r++) if(Math.hypot((c+.5)*W/N-x,(r+.5)*H/N-y)<R) hit.add(c*N+r); }
+    if(!calm&&L>2&&++tick%3===0) fleck(e.clientX,e.clientY);
+    if(tick%12===1&&navigator.vibrate) navigator.vibrate(4);
+    if(hit.size/(N*N)>.5) reveal();
+  };
+  cv.onpointerdown=e=>{ if(done) return; cv.setPointerCapture(e.pointerId); last=at(e); rub(last,last,e); };
+  cv.onpointermove=e=>{ if(done||!last) return; (e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e]).forEach(v=>{ if(done) return; const p=at(v); rub(last,p,v); last=p; }); };
+  cv.onpointerup=cv.onpointercancel=()=>{ last=null; };
+}
+function fleck(x,y){
+  const f=document.createElement('i'); f.className='fleck'; f.style.left=x+'px'; f.style.top=y+'px'; document.body.appendChild(f);
+  const dx=(Math.random()-.5)*90, r=Math.random()*720;
+  f.animate([{transform:'none',opacity:1},{transform:`translate(${dx/2}px,-14px) rotate(${r/3}deg)`,opacity:1,offset:.25},{transform:`translate(${dx}px,190px) rotate(${r}deg)`,opacity:0}],{duration:850,easing:'cubic-bezier(.3,0,.8,1)'}).onfinish=()=>f.remove();
+}
+async function reveal(){
+  if(done) return; done=true;
+  $('foil').classList.add('gone'); $('prize').classList.add('won'); if(navigator.vibrate) navigator.vibrate([20,40,60]);
+  const mark=async(n)=>{ try{ const c=await call('scratch',{ref:card.token}); card=c; view=c.status; draw(); }catch(e){ if(n<4) setTimeout(()=>mark(n+1),1500*(n+1)); } };
+  view='scratched'; draw(); mark(0);
+}
+addEventListener('resize',()=>{ if(view==='issued'&&!done&&$('foil').clientWidth&&Math.abs($('foil').clientWidth*Math.min(3,devicePixelRatio||1)-$('foil').width)>4) foil(); });
+(document.fonts?Promise.race([document.fonts.load('900 40px Archivo'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(load);
+</script>
+</body>
+</html>

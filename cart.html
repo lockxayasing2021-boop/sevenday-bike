@@ -379,6 +379,12 @@ function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທ
 </script>
 <script>
 const COUPONS = { SEVENDAY10:0.10 };  // ຕົວຢ່າງ — ແກ້ໄຂໄດ້ຕາມໂປຣໂມຊັນຈິງ
+// ໂຄ້ດສະມາຊິກໃໝ່ SDxxxxxxx (POS 163): ອັດຕາມາຈາກເຊີບເວີ ແລະ ກວດຊ້ຳຕອນບັນທຶກບິນ
+const RW_API='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/reward-web', RW_RE=/^SD[A-Z0-9]{7}$/;
+let rwPct=0; try{ rwPct=Number(sessionStorage.getItem('sd_coupon_pct'))||0; }catch(_){}
+const couponRate=()=>coupon&&COUPONS[coupon]?COUPONS[coupon]:coupon&&RW_RE.test(coupon)?Math.min(rwPct,5)/100:0;
+const couponOff=list=>{ const r=couponRate(); return r?list.reduce((s,i)=>s+(i.price-Math.round(i.price*(1-r)))*i.qty,0):0; };   // ປັດເສດຕໍ່ຊິ້ນ ຄືກັບບິນ
+async function rwPost(op,body){ const r=await fetch(RW_API+'?op='+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok){ const e=new Error(j.code||'ERROR'); e.code=j.code; throw e; } return j; }
 let coupon=null, stockMap={}, consignGone=new Set();
 const CW_API='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/consign-web';
 async function checkConsign(){
@@ -400,7 +406,7 @@ function render(){
       <h2>ກະຕ່າຍັງວ່າງຢູ່</h2><p>ເລືອກລົດຖີບ ຫຼື ອຸປະກອນ ແລ້ວກົດ "ໃສ່ກະຕ່າ"</p><a class="btn btn-black" href="catalogue.html">ເລືອກຊື້ສິນຄ້າ</a></div>`; return;
   }
   const normal=cart.filter(i=>!i.consign), cons=cart.filter(i=>i.consign);
-  const sub=normal.reduce((s,i)=>s+i.price*i.qty,0), subC=cons.reduce((s,i)=>s+i.price,0), disc=coupon&&COUPONS[coupon]?Math.round(sub*COUPONS[coupon]):0;
+  const sub=normal.reduce((s,i)=>s+i.price*i.qty,0), subC=cons.reduce((s,i)=>s+i.price,0), disc=couponOff(normal);
   const lineHtml=(i,k)=>{
       if(i.consign){
         const gone = consignGone.has(i.sku);
@@ -432,8 +438,11 @@ function render(){
 }
 function chg(k,d){ const c=getCart(); c[k].qty=Math.max(1,c[k].qty+d); setCart(c); render(); }
 function rm(k){ const c=getCart(); const [x]=c.splice(k,1); setCart(c); render(); toast(`ລຶບ ${x.name} ອອກແລ້ວ`); }
-function setCoupon(code){
-  if(code && !COUPONS[code]){ toast('ລະຫັດນີ້ໃຊ້ບໍ່ໄດ້ ກວດຕົວສະກົດອີກຄັ້ງ'); return; }
+async function setCoupon(code){
+  if(code && RW_RE.test(code)){
+    try{ const j=await rwPost('code',{code}); rwPct=Number(j.pct)||0; try{ sessionStorage.setItem('sd_coupon_pct',rwPct); }catch(_){} }
+    catch(e){ if(coupon===code){ coupon=null; try{ sessionStorage.removeItem('sd_coupon'); }catch(_){} render(); } toast(e.code==='CODE_INVALID'?'ລະຫັດນີ້ໃຊ້ໄປແລ້ວ ຫຼື ໝົດອາຍຸ':'ກວດລະຫັດບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່'); return; }
+  } else if(code && !COUPONS[code]){ toast('ລະຫັດນີ້ໃຊ້ບໍ່ໄດ້ ກວດຕົວສະກົດອີກຄັ້ງ'); return; }
   coupon=code; try{ code?sessionStorage.setItem('sd_coupon',code):sessionStorage.removeItem('sd_coupon'); }catch(_){}
   render(); if(code) toast('ໃຊ້ລະຫັດສ່ວນຫຼຸດແລ້ວ');
 }
@@ -455,7 +464,7 @@ async function loadReco(){
 }
 document.addEventListener('currencychange',()=>{ render(); if(window._catalog.length) document.getElementById('reco').innerHTML=window._catalog.map(card).join(''); });
 const _setCart=setCart; setCart=c=>{ _setCart(c); if(document.getElementById('root')) render(); };
-render(); checkStock(); checkConsign(); loadReco();
+render(); if(coupon&&RW_RE.test(coupon)&&!rwPct) setCoupon(coupon); checkStock(); checkConsign(); loadReco();
 </script>
 </body>
 </html>
