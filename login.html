@@ -414,12 +414,20 @@ async function doLogin(e){
     sessionStorage.setItem('sd_user',JSON.stringify(d)); location.href='account.html';
   }catch(err){ say('lMsg',err.message); b.disabled=false; b.textContent='ເຂົ້າສູ່ລະບົບ'; }
 }
+// ກາດຂູດສະມາຊິກໃໝ່ (POS 163): ຖາມວ່າມີກາດບໍ ບໍ່ເກີນ 6 ວິນາທີ — ຜິດພາດ = ໄປໜ້າບັນຊີຕາມປົກກະຕິ
+async function hasGift(token){
+  try{
+    const c=new AbortController(); setTimeout(()=>c.abort(),6000);
+    const r=await fetch('https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/reward-web?op=mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:c.signal});
+    const j=await r.json(); return !!(r.ok&&j.ok&&j.card);
+  }catch(_){ return false; }
+}
 async function doReg(e){
   e.preventDefault(); $('rMsg').hidden=true; const b=$('rBtn'); b.disabled=true; b.textContent='ກຳລັງສ້າງບັນຊີ...';
   try{
     const d=await apiPost('registerCustomer',{name:$('rName').value.trim(),phone:$('rPhone').value.trim(),email:$('rEmail').value.trim(),password:$('rPass').value});
     if(!d.ok) throw new Error(d.error);
-    sessionStorage.setItem('sd_user',JSON.stringify(d)); location.href='account.html';
+    sessionStorage.setItem('sd_user',JSON.stringify(d)); location.href=(await hasGift(d.token))?'gift.html':'account.html';
   }catch(err){ say('rMsg',err.message); b.disabled=false; b.textContent='ສ້າງບັນຊີ'; }
 }
 
