@@ -392,7 +392,7 @@ main.wrap{padding-top:8px}
 
 <section class="phero"><div class="wrap phero-in"><div><nav class="crumbs-h"><a href="index.html">ໜ້າຫຼັກ</a> / ບັນຊີຂອງຂ້ອຍ</nav><h1 id="uName">...</h1><p id="uMeta"></p><div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><div style="background:#fff;color:#000;padding:12px 18px"><b id="uPts" style="font-size:26px;font-weight:900;display:block;line-height:1">0</b><span style="font-size:13px">ແຕ້ມສະສົມ</span></div><button class="btn btn-line" onclick="logout()" style="height:auto">ອອກຈາກລະບົບ</button></div></div><svg class="phero-art" viewBox="0 0 120 70" aria-hidden="true" style="color:#fff"><use href="#i-bike"/></svg></div></section>
 <main class="wrap">
-  <a class="btn btn-black" id="giftBtn" href="gift.html" hidden style="margin:20px 0 0;border-radius:0;height:auto;min-height:52px;padding:10px 24px"></a>
+  <a id="giftBtn" href="gift.html" style="display:none;align-items:center;gap:16px;margin:24px 0 0;padding:14px 18px;min-height:72px;background:#000;color:#fff;border-radius:12px;text-decoration:none;font-weight:700;font-size:17px;line-height:1.5"><img src="assets/gift-logo.webp" alt="" width="80" height="48" style="flex:none"><span id="giftTxt" style="flex:1"></span><span aria-hidden="true" style="font-size:24px">›</span></a>
   <div class="tabs" role="tablist">
     <button class="on" data-t="orders">ປະຫວັດການສັ່ງຊື້</button><button data-t="repairs">ປະຫວັດການສ້ອມ</button><button data-t="points">ແຕ້ມສະສົມ</button><button data-t="consign" id="tabConsign" hidden></button><button data-t="corders" id="tabCOrders" hidden></button><button data-t="creq" id="tabCReq" hidden></button><button data-t="msg" id="tabMsg" hidden></button>
   </div>
@@ -790,7 +790,7 @@ async function loadGift(){
     const r=await fetch('https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/reward-web?op=mine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:user.token})});
     const j=await r.json(), c=r.ok&&j.ok&&j.card; if(!c||!['issued','scratched'].includes(c.status)) return;
     const L={issued:{lo:'ທ່ານມີກາດຂູດ 1 ໃບ — ແຕະເພື່ອເປີດ',th:'คุณมีการ์ดขูด 1 ใบ แตะเพื่อเปิด',en:'You have a scratch card. Tap to open it'},scratched:{lo:'ເບິ່ງຂອງຂວັນສະມາຊິກໃໝ່ຂອງທ່ານ',th:'ดูของขวัญสมาชิกใหม่ของคุณ',en:'See your new member gift'}}[c.status];
-    $('giftBtn').textContent=L[sdLang()]||L.lo; $('giftBtn').hidden=false;
+    $('giftTxt').textContent=L[sdLang()]||L.lo; $('giftBtn').style.display='flex';
   }catch(_){}
 }
 loadGift();
