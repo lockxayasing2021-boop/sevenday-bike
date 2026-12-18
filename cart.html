@@ -378,7 +378,7 @@ function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທ
 
 </script>
 <script>
-const COUPONS = { SEVENDAY10:0.10 };  // ຕົວຢ່າງ — ແກ້ໄຂໄດ້ຕາມໂປຣໂມຊັນຈິງ
+const COUPONS = {};  // ໂຄ້ດທົ່ວໄປ: ບໍ່ມີ (ຕັດ 10% ອອກ 18/12/2026) · ໃຊ້ໄດ້ສະເພາະໂຄ້ດສະມາຊິກ SD…
 // ໂຄ້ດສະມາຊິກໃໝ່ SDxxxxxxx (POS 163): ອັດຕາມາຈາກເຊີບເວີ ແລະ ກວດຊ້ຳຕອນບັນທຶກບິນ
 const RW_API='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/reward-web', RW_RE=/^SD[A-Z0-9]{7}$/;
 let rwPct=0; try{ rwPct=Number(sessionStorage.getItem('sd_coupon_pct'))||0; }catch(_){}

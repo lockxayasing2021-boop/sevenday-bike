@@ -2,43 +2,48 @@
 <html lang="lo">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#e6e7e9">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <title>ຂອງຂວັນສະມາຊິກໃໝ່ — Sevenday Bike</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=Noto+Sans+Lao:wght@400;600;800&family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-html{background:#000;color-scheme:dark}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#000;color:#fff;font:400 16px/1.6 'Archivo','Noto Sans Lao','Noto Sans Thai',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html{background:#e6e7e9;color-scheme:light}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#e6e7e9;color:#000;font:400 16px/1.6 'Archivo','Noto Sans Lao','Noto Sans Thai',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,a{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
-:focus-visible{outline:2px solid #fff;outline-offset:3px}
+:focus-visible{outline:2px solid #000;outline-offset:3px}
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top)) 20px 14px}
 .logo{font-weight:900;font-size:20px;text-decoration:none;letter-spacing:-.4px}
 .langs{display:flex;gap:2px}
-.langs button{min-width:44px;min-height:44px;color:#9a9a9a;font-size:14px}
-.langs button[aria-pressed=true]{color:#fff;font-weight:800;text-decoration:underline;text-underline-offset:5px}
+.langs button{min-width:44px;min-height:44px;color:#5a5a5a;font-size:14px}
+.langs button[aria-pressed=true]{color:#000;font-weight:800;text-decoration:underline;text-underline-offset:5px}
 main{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:420px;margin:0 auto;padding:16px 20px calc(28px + env(safe-area-inset-bottom));text-align:center}
 h1{font-size:30px;font-weight:800;line-height:1.35;text-wrap:balance}
-.sub{color:#b8b8b8;margin-top:4px;min-height:52px;text-wrap:balance}
-.card{position:relative;width:min(100%,340px);aspect-ratio:34/40;margin:14px 0 20px;background:#fff;color:#000;border-radius:14px;overflow:hidden}
-.prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px 20px 24px}
-.prize svg{width:136px;height:136px}
-.pct{font-size:112px;font-weight:900;line-height:1;letter-spacing:-6px}.pct span{font-size:56px;letter-spacing:0}
-.pname{font-size:24px;font-weight:800;line-height:1.4}
-.code{font-size:24px;font-weight:800;letter-spacing:2px;background:#eee;border-radius:8px;padding:6px 14px;user-select:all;-webkit-user-select:all}
+.sub{color:#4d4d4d;margin-top:4px;min-height:52px;text-wrap:balance}
+.card{position:relative;width:min(100%,340px);aspect-ratio:34/46;margin:14px 0 20px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+.top{width:100%;height:17%;background:#000;display:flex;align-items:center;justify-content:center;flex:none}
+.top img{height:62%;width:auto}
+.pic{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:10px}
+.pic img,.pic svg{max-width:100%;height:100%;width:auto;object-fit:contain}
+.pct{font-size:124px;font-weight:900;line-height:1;letter-spacing:-7px}.pct span{font-size:62px;letter-spacing:0}
+.pname{font-size:22px;font-weight:800;line-height:1.4;padding:0 12px}
+.stub{width:100%;flex:none;margin-top:8px;padding:10px 12px 12px;border-top:2px dashed #999;font-size:13px;line-height:1.5}
+.code{font-size:25px;font-weight:800;letter-spacing:2px;line-height:1.35;user-select:all;-webkit-user-select:all}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .5s}
 canvas.gone{opacity:0;pointer-events:none}
-.fleck{position:fixed;width:7px;height:5px;background:#b9bcc0;pointer-events:none;z-index:5}
-.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:999px;padding:8px 20px;font-weight:800;text-decoration:none;background:#fff;color:#000}
-.btn.line{background:none;color:#fff;border:2px solid #fff}
-.link{min-height:44px;padding:0 12px;color:#b8b8b8;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.fleck{position:fixed;width:7px;height:5px;background:#26282b;pointer-events:none;z-index:5}
+dialog{margin:auto;border:0;border-radius:14px;padding:16px;width:min(92vw,400px);max-height:94dvh;text-align:center;color:#000;background:#fff}dialog::backdrop{background:rgba(0,0,0,.75)}dialog img{display:block;width:100%;max-height:68dvh;object-fit:contain;margin-bottom:10px;-webkit-touch-callout:default}dialog .btn{margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:999px;padding:8px 20px;font-weight:800;text-decoration:none;background:#000;color:#fff}
+.btn.line{background:none;color:#000;border:2px solid #000}
+.link{min-height:44px;padding:0 12px;color:#4d4d4d;text-decoration:underline;text-underline-offset:4px;font-size:15px}
 .acts{width:min(100%,340px);display:flex;flex-direction:column;gap:10px;align-items:center}
-.small{font-size:14px;color:#b8b8b8}
+.small{font-size:14px;color:#4d4d4d}
 .won{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes up{from{transform:scale(.94)}}
-@media (max-height:700px){.card{width:min(100%,290px);margin:16px 0 14px}.prize svg{width:104px;height:104px}.pct{font-size:88px}h1{font-size:25px}}
+@media (max-height:700px){.card{width:min(100%,290px);margin:8px 0 14px}.pct{font-size:96px}h1{font-size:25px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -50,6 +55,7 @@ canvas.gone{opacity:0;pointer-events:none}
   <div class="card" id="card" hidden><div class="prize" id="prize" aria-hidden="true"></div><canvas id="foil"></canvas></div>
   <div class="acts" id="acts"></div>
 </main>
+<dialog id="dlg"><img id="vimg" alt=""><p id="vtip"></p><button class="btn" id="vx"></button></dialog>
 <script>
 'use strict';
 const API='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/reward-web';
@@ -71,6 +77,8 @@ const TX={
   exp:['ກາດນີ້ໝົດອາຍຸແລ້ວ','การ์ดนี้หมดอายุแล้ว','This card has expired'],
   nf:['ບໍ່ພົບກາດນີ້','ไม่พบการ์ดนี้','We couldn’t find this card'], nfs:['ກວດລິ້ງອີກຄັ້ງ ຫຼື ຖາມພະນັກງານທີ່ຮ້ານ','ตรวจลิงก์อีกครั้ง หรือถามพนักงานที่ร้าน','Check the link, or ask our staff'],
   err:['ເປີດກາດບໍ່ໄດ້','เปิดการ์ดไม่ได้','The card didn’t load'], errs:['ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່','ตรวจอินเทอร์เน็ตแล้วลองใหม่','Check your connection and try again'],
+  code:['ໂຄ້ດ','โค้ด','Code'], member:['ວອຍເຊີສະມາຊິກໃໝ່','วอยเชอร์สมาชิกใหม่','New member voucher'],
+  save:['ບັນທຶກເປັນຮູບ','บันทึกเป็นรูป','Save as image'], tip:['ແຕະຄ້າງທີ່ຮູບ ເພື່ອບັນທຶກລົງໂທລະສັບ','แตะค้างที่รูป เพื่อบันทึกลงโทรศัพท์','Touch and hold the image to save it to your phone'], close:['ປິດ','ปิด','Close'],
   retry:['ລອງໃໝ່','ลองใหม่','Try again'], home:['ໄປໜ້າຫຼັກ','ไปหน้าหลัก','Go to the home page']
 };
 let lang='lo'; try{ lang=localStorage.getItem('sevenday_lang')||'lo'; }catch(_){}
@@ -78,8 +86,8 @@ let lang='lo'; try{ lang=localStorage.getItem('sevenday_lang')||'lo'; }catch(_){
 const t=k=>TX[k][['lo','th','en'].indexOf(lang)];
 let card=null, view='load';
 const ICON={
-  bottle:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M43 6h14v9H43z"/><path d="M36 17h28v10H36z"/><path d="M33 30h34v15l-4 6 4 6v33a5 5 0 0 1-5 5H38a5 5 0 0 1-5-5V57l4-6-4-6z"/><path d="M42 64h16l-9 22" fill="none" stroke="#fff" stroke-width="5"/></svg>',
-  shirt:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M36 12c3 9 25 9 28 0l28 14-9 21-13-5v48H30V42l-13 5-9-21z"/><path d="M41 47h18L49 73" fill="none" stroke="#fff" stroke-width="5"/></svg>',
+  bottle:'<svg viewBox="0 0 200 400" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="400" height="800"><defs><linearGradient id="bb"><stop offset="0" stop-color="#bfc5cb"/><stop offset=".16" stop-color="#f3f5f7"/><stop offset=".5" stop-color="#fdfdfe"/><stop offset=".82" stop-color="#e6e9ec"/><stop offset="1" stop-color="#a9b0b7"/></linearGradient><linearGradient id="bc"><stop offset="0" stop-color="#0d0d0e"/><stop offset=".28" stop-color="#55585c"/><stop offset=".55" stop-color="#232426"/><stop offset="1" stop-color="#0a0a0b"/></linearGradient></defs><ellipse cx="100" cy="388" rx="72" ry="7" fill="#000" opacity=".16"/><path d="M36 88h128v30c0 12-14 16-14 30s18 18 18 36v180a22 22 0 0 1-22 22H54a22 22 0 0 1-22-22V184c0-18 18-22 18-36s-14-18-14-30z" fill="url(#bb)" stroke="#9aa1a8" stroke-width="1.5"/><path d="M52 196c-4 40-4 120 0 160" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M33 300h134M33 322h134" stroke="#111" stroke-width="5"/><path d="M80 10q20-8 40 0v34H80z" fill="url(#bc)"/><path d="M34 88c0-30 12-46 44-48h44c32 2 44 18 44 48z" fill="url(#bc)"/><text x="100" y="262" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="30" fill="#111">ROUTE</text></svg>',
+  shirt:'<img src="assets/gift-shirt.webp" alt="">',
   gift:'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 34h36v18H10zM54 34h36v18H54zM15 58h31v34H15zM54 58h31v34H54z"/><path d="M50 31C40 4 18 16 30 29M50 31c10-27 32-15 20-2" fill="none" stroke="#000" stroke-width="6"/></svg>'
 };
 async function call(op,body){
@@ -103,14 +111,15 @@ function draw(){
   if(has){
     const open=view!=='issued', n=esc(card.name[lang]||card.name.lo);
     $('prize').setAttribute('aria-hidden',String(!open));
-    $('prize').innerHTML=(card.kind==='discount'?'<div class="pct">'+Number(card.pct)+'<span>%</span></div>':ICON[card.icon]||ICON.gift)+'<div class="pname">'+n+'</div><div class="code">'+esc(card.code)+'</div>';
+    $('prize').innerHTML='<div class="top"><img src="assets/gift-logo.webp" alt="7 Day"></div><div class="pic">'+(card.kind==='discount'?'<div class="pct">'+Number(card.pct)+'<span>%</span></div>':ICON[card.icon]||ICON.gift)+'</div><div class="pname">'+n+'</div><div class="stub">'+t('code')+'<div class="code">'+esc(card.code)+'</div>'+t('until').replace('{d}',day())+'</div>';
   }
   if(view==='issued'){ $('h').textContent=t('h'); $('s').textContent=t('s'); A.innerHTML='<button class="link" id="skip">'+t('open')+'</button>'; $('skip').onclick=reveal; return; }
   if(view==='scratched'){
-    $('h').textContent=t('won'); $('s').textContent=t('until').replace('{d}',day());
-    A.innerHTML=card.kind==='gift'?'<p>'+t('gift')+'</p>'
-      :'<a class="btn" id="go" href="catalogue.html">'+t('shop')+'</a><button class="btn line" id="cp">'+t('copy')+'</button><p class="small">'+t('disc')+'<br>'+t('excl')+'</p>';
+    $('h').textContent=t('won'); $('s').textContent=card.name[lang]||card.name.lo;
+    A.innerHTML=card.kind==='gift'?'<p>'+t('gift')+'</p><button class="btn" id="sv">'+t('save')+'</button>'
+      :'<a class="btn" id="go" href="catalogue.html">'+t('shop')+'</a><button class="btn line" id="sv">'+t('save')+'</button><button class="link" id="cp">'+t('copy')+'</button><p class="small">'+t('disc')+'<br>'+t('excl')+'</p>';
     if($('go')) $('go').onclick=()=>{ try{ sessionStorage.setItem('sd_coupon',card.code); sessionStorage.setItem('sd_coupon_pct',card.pct); }catch(_){} };
+    $('sv').onclick=voucher;
     if($('cp')) $('cp').onclick=async()=>{ try{ await navigator.clipboard.writeText(card.code); $('cp').textContent=t('copied'); }catch(_){ getSelection().selectAllChildren(document.querySelector('.code')); } };
     return;
   }
@@ -123,17 +132,35 @@ document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ lang=b.dataset.
 
 /* ── ແຜ່ນຟອຍ: ຂູດດ້ວຍນິ້ວ / ເມົ້າ · ຂູດຮອດ 50% = ເປີດໝົດ ── */
 let done=false;
+const img=src=>new Promise(ok=>{ const i=new Image(); i.onload=i.onerror=()=>ok(i); i.src=src; });
+let LOGO=new Image();
+/* ── ວອຍເຊີເປັນຮູບ PNG ── */
+async function voucher(){
+  const W=1080,H=1460,c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'), F="Archivo,'Noto Sans Lao','Noto Sans Thai',sans-serif";
+  const put=(i,x,y,w,h)=>{ const k=Math.min(w/i.naturalWidth,h/i.naturalHeight), a=i.naturalWidth*k, b=i.naturalHeight*k; g.drawImage(i,x+(w-a)/2,y+(h-b)/2,a,b); };
+  const tx=(s,y,z,b)=>{ do{ g.font=b+' '+z+'px '+F; z-=2; }while(g.measureText(s).width>W-100&&z>20); g.fillText(s,W/2,y); };
+  g.fillStyle='#fff'; g.fillRect(0,0,W,H); g.fillStyle='#000'; g.fillRect(0,0,W,250); if(LOGO.naturalWidth) put(LOGO,0,45,W,160);
+  g.textAlign='center'; tx(t('member'),335,44,600);
+  if(card.kind==='discount') tx(Number(card.pct)+'%',800,440,900);
+  else { const s=ICON[card.icon]||ICON.gift, i=await img(s.startsWith('<svg')?'data:image/svg+xml,'+encodeURIComponent(s.includes('xmlns')?s:s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"')):'assets/gift-shirt.webp'); if(i.naturalWidth) put(i,120,370,840,580); }
+  tx(card.name[lang]||card.name.lo,1050,68,800);
+  g.setLineDash([20,16]); g.lineWidth=4; g.strokeStyle='#999'; g.beginPath(); g.moveTo(0,1110); g.lineTo(W,1110); g.stroke();
+  tx(card.code,1240,104,900); tx(t('until').replace('{d}',day()),1325,42,600); tx(card.kind==='gift'?t('gift'):t('disc'),1400,34,400);
+  $('vimg').src=c.toDataURL('image/png'); $('vimg').alt=(card.name[lang]||card.name.lo)+' '+card.code; $('vtip').textContent=t('tip'); $('vx').textContent=t('close'); $('dlg').showModal();
+}
+$('vx').onclick=()=>$('dlg').close();
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function foil(){
   const cv=$('foil'), W=cv.clientWidth, H=cv.clientHeight, d=Math.min(3,devicePixelRatio||1), g=cv.getContext('2d');
   done=false; cv.classList.remove('gone'); cv.width=W*d; cv.height=H*d; g.scale(d,d);
-  const m=g.createLinearGradient(0,0,W,H); [[0,'#d9dbde'],[.3,'#a9adb2'],[.48,'#eceef0'],[.62,'#b3b7bb'],[1,'#8f9398']].forEach(s=>m.addColorStop(s[0],s[1]));
+  const m=g.createLinearGradient(0,0,W,H); [[0,'#0b0b0c'],[.32,'#1c1d1f'],[.47,'#3d4044'],[.6,'#18191b'],[1,'#050505']].forEach(s=>m.addColorStop(s[0],s[1]));
   g.fillStyle=m; g.fillRect(0,0,W,H);
-  // ລາຍໂສ້ລົດຖີບ
-  g.save(); g.rotate(-.35); g.strokeStyle='rgba(0,0,0,.13)'; g.lineWidth=2;
+  // ລາຍໂສ້ລົດຖີບ ຈາງໆ ຫຼັງໂລໂກ້
+  g.save(); g.rotate(-.35); g.strokeStyle='rgba(255,255,255,.07)'; g.lineWidth=2;
   for(let y=-H;y<H*2;y+=46) for(let x=-W;x<W*2;x+=34){ const o=(y/46&1)*17; g.beginPath(); g.arc(x+o,y,7,0,7); g.moveTo(x+o+10,y-4); g.lineTo(x+o+24,y-4); g.moveTo(x+o+10,y+4); g.lineTo(x+o+24,y+4); g.stroke(); }
   g.restore();
-  g.fillStyle='#000'; g.textAlign='center'; g.font='900 '+W*.5+'px Archivo,sans-serif'; g.fillText('7',W/2,H*.6); g.font='900 '+W*.075+'px Archivo,sans-serif'; g.fillText('SEVENDAY BIKE',W/2,H*.72);
+  if(LOGO.naturalWidth){ const w=W*.8, h=w*LOGO.naturalHeight/LOGO.naturalWidth; g.drawImage(LOGO,(W-w)/2,(H-h)/2,w,h); }
+  else { g.fillStyle='#fff'; g.textAlign='center'; g.font='900 '+W*.2+'px Archivo,sans-serif'; g.fillText('7 DAY',W/2,H*.54); }
   g.globalCompositeOperation='destination-out'; g.lineCap=g.lineJoin='round';
   const R=W*.085, N=16, hit=new Set(); let last=null, tick=0;
   const at=e=>{ const b=cv.getBoundingClientRect(); return {x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}; };
@@ -162,7 +189,7 @@ async function reveal(){
   view='scratched'; draw(); mark(0);
 }
 addEventListener('resize',()=>{ if(view==='issued'&&!done&&$('foil').clientWidth&&Math.abs($('foil').clientWidth*Math.min(3,devicePixelRatio||1)-$('foil').width)>4) foil(); });
-(document.fonts?Promise.race([document.fonts.load('900 40px Archivo'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(load);
+(document.fonts?Promise.race([document.fonts.load('900 40px Archivo'),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).catch(()=>{}).then(()=>img('assets/gift-logo.webp')).then(i=>{ LOGO=i; return load(); });
 </script>
 </body>
 </html>
