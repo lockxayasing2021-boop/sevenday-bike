@@ -381,9 +381,11 @@ function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທ
 const COUPONS = {};  // ໂຄ້ດທົ່ວໄປ: ບໍ່ມີ (ຕັດ 10% ອອກ 18/12/2026) · ໃຊ້ໄດ້ສະເພາະໂຄ້ດສະມາຊິກ SD…
 // ໂຄ້ດສະມາຊິກໃໝ່ SDxxxxxxx (POS 163): ອັດຕາມາຈາກເຊີບເວີ ແລະ ກວດຊ້ຳຕອນບັນທຶກບິນ
 const RW_API='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/reward-web', RW_RE=/^SD[A-Z0-9]{7}$/;
-let rwPct=0; try{ rwPct=Number(sessionStorage.getItem('sd_coupon_pct'))||0; }catch(_){}
-const couponRate=()=>coupon&&COUPONS[coupon]?COUPONS[coupon]:coupon&&RW_RE.test(coupon)?Math.min(rwPct,5)/100:0;
-const couponOff=list=>{ const r=couponRate(); return r?list.reduce((s,i)=>s+(i.price-Math.round(i.price*(1-r)))*i.qty,0):0; };   // ປັດເສດຕໍ່ຊິ້ນ ຄືກັບບິນ
+// 166: ໃຊ້ໄດ້ສະເພາະອາໄຫຼ່ / ອຸປະກອນ / ງານສ້ອມ (ລົດຖີບບໍ່ໄດ້) — ເຊີບເວີບອກລາຄາຫຼັງຫຼຸດຂອງແຕ່ລະຊິ້ນ
+let rwAfter={};
+const couponPrice=i=>coupon&&RW_RE.test(coupon)&&rwAfter[i.sku]&&rwAfter[i.sku].price===i.price?rwAfter[i.sku].after:i.price;
+const couponOff=list=>list.reduce((s,i)=>s+(i.price-couponPrice(i))*i.qty,0);
+async function rwLoad(code){ const j=await rwPost('code',{code,skus:getCart().filter(i=>!i.consign).map(i=>i.sku)}); rwAfter={}; (j.items||[]).forEach(x=>rwAfter[x.sku]={price:Number(x.price),after:Number(x.after)}); return j; }
 async function rwPost(op,body){ const r=await fetch(RW_API+'?op='+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok){ const e=new Error(j.code||'ERROR'); e.code=j.code; throw e; } return j; }
 let coupon=null, stockMap={}, consignGone=new Set();
 const CW_API='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/consign-web';
@@ -422,29 +424,30 @@ function render(){
         <div><h3><a href="product.html?sku=${encodeURIComponent(i.sku)}">${i.name}</a></h3><div class="meta">ລະຫັດ ${i.sku} · ${fmt(i.price)} / ຊິ້ນ</div>
           <div class="ctrl"><div class="qty"><button aria-label="ຫຼຸດ" onclick="chg(${k},-1)">−</button><span>${i.qty}</span><button aria-label="ເພີ່ມ" onclick="chg(${k},1)">+</button></div>
           <button class="rm" onclick="rm(${k})">ລຶບອອກ</button></div>${warn}</div>
-        <div class="line-price">${fmt(i.price*i.qty)}</div></div>`; };
+        <div class="line-price">${couponPrice(i)<i.price?`<s style="font-weight:400;color:var(--grey-600);font-size:.85em">${fmt(i.price*i.qty)}</s><br>${fmt(couponPrice(i)*i.qty)}`:fmt(i.price*i.qty)}</div></div>`; };
   root.innerHTML=`<div class="cart"><div>${cart.map(lineHtml).join('')}</div>
     <aside class="summary"><h2>ສະຫຼຸບຄຳສັ່ງຊື້</h2>
       ${normal.length?`<div class="row"><span>ສິນຄ້າທົ່ວໄປ</span><span>${fmt(sub)}</span></div>`:''}
-      ${disc?`<div class="row"><span>ສ່ວນຫຼຸດ (${coupon}) <button class="rm" onclick="setCoupon(null)">ລຶບ</button></span><span>−${fmt(disc)}</span></div>`:''}
+      ${disc?`<div class="row"><span>ສ່ວນຫຼຸດລາຍການທີ່ໃຊ້ໂຄ້ດໄດ້ (${coupon}) <button class="rm" onclick="setCoupon(null)">ລຶບ</button></span><span>−${fmt(disc)}</span></div>`:''}
       ${cons.length?`<div class="row"><span>ສິນຄ້າຝາກຂາຍ (${cons.length})</span><span>${fmt(subC)}</span></div>`:''}
       <div class="row"><span>ການຮັບສິນຄ້າ</span><span>ຮັບທີ່ຮ້ານ ຟຣີ</span></div>
       <div class="row total"><span>ລວມທັງໝົດ</span><span>${fmt(sub-disc+subC)}</span></div>
       ${cons.length?`<p class="note" style="margin:8px 0">ສິນຄ້າຝາກຂາຍ: ບໍ່ໃຊ້ຄູປ໋ອງສ່ວນຫຼຸດ · ຊຳລະແຍກຜ່ານ QR ທະນາຄານ LDB ${normal.length?'(ສິນຄ້າທົ່ວໄປຈ່າຍ QR BCEL)':''} · ບໍ່ຕ້ອງເຂົ້າສູ່ລະບົບ</p>`:''}
-      ${disc||!normal.length?'':`<form class="coupon" onsubmit="event.preventDefault();setCoupon(this.c.value.trim().toUpperCase())"><input name="c" placeholder="ລະຫັດສ່ວນຫຼຸດ (ສະເພາະສິນຄ້າທົ່ວໄປ)" aria-label="ລະຫັດສ່ວນຫຼຸດ"><button>ໃຊ້</button></form>`}
+      ${coupon&&!disc&&normal.length?`<p class="note" style="margin:8px 0">ໂຄ້ດນີ້ໃຊ້ໄດ້ສະເພາະອາໄຫຼ່ ແລະ ອຸປະກອນ ບໍ່ໃຊ້ກັບລົດຖີບ</p>`:''}
+      ${disc||!normal.length?'':`<form class="coupon" onsubmit="event.preventDefault();setCoupon(this.c.value.trim().toUpperCase())"><input name="c" placeholder="ລະຫັດສ່ວນຫຼຸດ (ອາໄຫຼ່ ແລະ ອຸປະກອນ)" aria-label="ລະຫັດສ່ວນຫຼຸດ"><button>ໃຊ້</button></form>`}
       <a class="btn btn-black" href="checkout.html">ດຳເນີນການສັ່ງຊື້</a>
       <a class="btn btn-line" style="width:100%;border-radius:0;margin-top:8px" href="catalogue.html">ເລືອກຊື້ຕໍ່</a>
       <p class="note">ເຊັກສະຕັອກຈິງອີກຄັ້ງກ່ອນຢືນຢັນຄຳສັ່ງຊື້</p></aside></div>`;
 }
 function chg(k,d){ const c=getCart(); c[k].qty=Math.max(1,c[k].qty+d); setCart(c); render(); }
 function rm(k){ const c=getCart(); const [x]=c.splice(k,1); setCart(c); render(); toast(`ລຶບ ${x.name} ອອກແລ້ວ`); }
-async function setCoupon(code){
+async function setCoupon(code,quiet){
   if(code && RW_RE.test(code)){
-    try{ const j=await rwPost('code',{code}); rwPct=Number(j.pct)||0; try{ sessionStorage.setItem('sd_coupon_pct',rwPct); }catch(_){} }
+    try{ await rwLoad(code); }
     catch(e){ if(coupon===code){ coupon=null; try{ sessionStorage.removeItem('sd_coupon'); }catch(_){} render(); } toast(e.code==='CODE_INVALID'?'ລະຫັດນີ້ໃຊ້ໄປແລ້ວ ຫຼື ໝົດອາຍຸ':'ກວດລະຫັດບໍ່ສຳເລັດ ກະລຸນາລອງໃໝ່'); return; }
   } else if(code && !COUPONS[code]){ toast('ລະຫັດນີ້ໃຊ້ບໍ່ໄດ້ ກວດຕົວສະກົດອີກຄັ້ງ'); return; }
   coupon=code; try{ code?sessionStorage.setItem('sd_coupon',code):sessionStorage.removeItem('sd_coupon'); }catch(_){}
-  render(); if(code) toast('ໃຊ້ລະຫັດສ່ວນຫຼຸດແລ້ວ');
+  render(); if(code&&!quiet) toast(Object.keys(rwAfter).length?'ໃຊ້ລະຫັດສ່ວນຫຼຸດແລ້ວ':'ໂຄ້ດນີ້ໃຊ້ໄດ້ສະເພາະອາໄຫຼ່ ແລະ ອຸປະກອນ ບໍ່ໃຊ້ກັບລົດຖີບ');
 }
 async function checkStock(){
   const cart=getCart().filter(i=>!i.consign); if(!cart.length) return;
@@ -464,7 +467,7 @@ async function loadReco(){
 }
 document.addEventListener('currencychange',()=>{ render(); if(window._catalog.length) document.getElementById('reco').innerHTML=window._catalog.map(card).join(''); });
 const _setCart=setCart; setCart=c=>{ _setCart(c); if(document.getElementById('root')) render(); };
-render(); if(coupon&&RW_RE.test(coupon)&&!rwPct) setCoupon(coupon); checkStock(); checkConsign(); loadReco();
+render(); if(coupon&&RW_RE.test(coupon)) setCoupon(coupon,true); checkStock(); checkConsign(); loadReco();
 </script>
 </body>
 </html>

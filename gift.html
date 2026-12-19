@@ -69,7 +69,7 @@ const TX={
   won:['ຍິນດີນຳ! ທ່ານໄດ້ຮັບ','ยินดีด้วย! คุณได้รับ','Congratulations! You got'],
   gift:['ສະແດງໜ້ານີ້ໃຫ້ພະນັກງານ ເພື່ອຮັບຂອງທີ່ຮ້ານ','แสดงหน้านี้ให้พนักงาน เพื่อรับของที่ร้าน','Show this screen to our staff to collect it in store'],
   disc:['ໃຊ້ໄດ້ 1 ບິນ ທີ່ຮ້ານ ຫຼື ໃນເວັບ ດ້ວຍເບີໂທທີ່ສະໝັກ','ใช้ได้ 1 บิล ที่ร้านหรือบนเว็บ ด้วยเบอร์โทรที่สมัคร','Good for one order, in store or online, with the phone number you signed up with'],
-  excl:['ບໍ່ລວມສິນຄ້າຝາກຂາຍ','ไม่รวมสินค้าฝากขาย','Consignment items not included'],
+  excl:['ໃຊ້ໄດ້ກັບອາໄຫຼ່ ອຸປະກອນ ແລະ ງານສ້ອມ ບໍ່ລວມລົດຖີບ','ใช้ได้กับอะไหล่ อุปกรณ์ และงานซ่อม ไม่รวมจักรยาน','For parts, accessories and repairs. Bikes not included'],
   until:['ໃຊ້ໄດ້ຮອດ {d}','ใช้ได้ถึง {d}','Valid until {d}'],
   shop:['ໃຊ້ໂຄ້ດຊື້ສິນຄ້າ','ใช้โค้ดซื้อสินค้า','Shop with this code'],
   copy:['ຄັດລອກໂຄ້ດ','คัดลอกโค้ด','Copy code'], copied:['ຄັດລອກແລ້ວ','คัดลอกแล้ว','Copied'],
@@ -118,7 +118,7 @@ function draw(){
     $('h').textContent=t('won'); $('s').textContent=card.name[lang]||card.name.lo;
     A.innerHTML=card.kind==='gift'?'<p>'+t('gift')+'</p><button class="btn" id="sv">'+t('save')+'</button>'
       :'<a class="btn" id="go" href="catalogue.html">'+t('shop')+'</a><button class="btn line" id="sv">'+t('save')+'</button><button class="link" id="cp">'+t('copy')+'</button><p class="small">'+t('disc')+'<br>'+t('excl')+'</p>';
-    if($('go')) $('go').onclick=()=>{ try{ sessionStorage.setItem('sd_coupon',card.code); sessionStorage.setItem('sd_coupon_pct',card.pct); }catch(_){} };
+    if($('go')) $('go').onclick=()=>{ try{ sessionStorage.setItem('sd_coupon',card.code); }catch(_){} };
     $('sv').onclick=voucher;
     if($('cp')) $('cp').onclick=async()=>{ try{ await navigator.clipboard.writeText(card.code); $('cp').textContent=t('copied'); }catch(_){ getSelection().selectAllChildren(document.querySelector('.code')); } };
     return;
@@ -145,7 +145,7 @@ async function voucher(){
   else { const s=ICON[card.icon]||ICON.gift, i=await img(s.startsWith('<svg')?'data:image/svg+xml,'+encodeURIComponent(s.includes('xmlns')?s:s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"')):'assets/gift-shirt.webp'); if(i.naturalWidth) put(i,120,370,840,580); }
   tx(card.name[lang]||card.name.lo,1050,68,800);
   g.setLineDash([20,16]); g.lineWidth=4; g.strokeStyle='#999'; g.beginPath(); g.moveTo(0,1110); g.lineTo(W,1110); g.stroke();
-  tx(card.code,1240,104,900); tx(t('until').replace('{d}',day()),1325,42,600); tx(card.kind==='gift'?t('gift'):t('disc'),1400,34,400);
+  tx(card.code,1240,104,900); tx(t('until').replace('{d}',day()),1325,42,600); tx(card.kind==='gift'?t('gift'):t('excl'),1400,36,600);
   $('vimg').src=c.toDataURL('image/png'); $('vimg').alt=(card.name[lang]||card.name.lo)+' '+card.code; $('vtip').textContent=t('tip'); $('vx').textContent=t('close'); $('dlg').showModal();
 }
 $('vx').onclick=()=>$('dlg').close();
