@@ -413,9 +413,11 @@ const PAY_QR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjAAAAItBAMAAADVl10Z
 const COUPONS={};
 // ໂຄ້ດສະມາຊິກໃໝ່ SDxxxxxxx (POS 163): ອັດຕາມາຈາກເຊີບເວີ ແລະ ກວດຊ້ຳຕອນບັນທຶກບິນ
 const RW_API='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/reward-web', RW_RE=/^SD[A-Z0-9]{7}$/;
-let rwPct=0; try{ rwPct=Number(sessionStorage.getItem('sd_coupon_pct'))||0; }catch(_){}
-const couponRate=()=>coupon&&COUPONS[coupon]?COUPONS[coupon]:coupon&&RW_RE.test(coupon)?Math.min(rwPct,5)/100:0;
-const couponOff=list=>{ const r=couponRate(); return r?list.reduce((s,i)=>s+(i.price-Math.round(i.price*(1-r)))*i.qty,0):0; };   // ປັດເສດຕໍ່ຊິ້ນ ຄືກັບບິນ
+// 166: ໃຊ້ໄດ້ສະເພາະອາໄຫຼ່ / ອຸປະກອນ / ງານສ້ອມ (ລົດຖີບບໍ່ໄດ້) — ເຊີບເວີບອກລາຄາຫຼັງຫຼຸດຂອງແຕ່ລະຊິ້ນ
+let rwAfter={};
+const couponPrice=i=>coupon&&RW_RE.test(coupon)&&rwAfter[i.sku]&&rwAfter[i.sku].price===i.price?rwAfter[i.sku].after:i.price;
+const couponOff=list=>list.reduce((s,i)=>s+(i.price-couponPrice(i))*i.qty,0);
+async function rwLoad(code){ const j=await rwPost('code',{code,skus:getCart().filter(i=>!i.consign).map(i=>i.sku)}); rwAfter={}; (j.items||[]).forEach(x=>rwAfter[x.sku]={price:Number(x.price),after:Number(x.after)}); return j; }
 async function rwPost(op,body){ const r=await fetch(RW_API+'?op='+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok){ const e=new Error(j.code||'ERROR'); e.code=j.code; throw e; } return j; }
 let coupon=null; try{coupon=sessionStorage.getItem('sd_coupon');}catch(_){}
 const $=id=>document.getElementById(id);
@@ -427,7 +429,7 @@ function totals(){ const c=getCart(); const nrm=c.filter(i=>!i.consign), con=c.f
 function renderSum(){
   const c=getCart();
   if(!c.length){ $('main').innerHTML='<div class="done"><h1>ກະຕ່າຍັງວ່າງຢູ່</h1><p style="color:var(--grey-600);margin-bottom:24px">ເລືອກສິນຄ້າກ່ອນ ແລ້ວຈຶ່ງສັ່ງຊື້</p><a class="btn btn-black" href="catalogue.html">ເລືອກຊື້ສິນຄ້າ</a></div>'; return; }
-  $('items').innerHTML=c.map(i=>`<div class="it"><div class="th">${i.image?`<img src="${i.image}" alt="">`:`<svg viewBox="0 0 120 70"><use href="${iconFor((i.category||'')+' '+i.name)}"/></svg>`}<span>${i.qty}</span></div><b>${i.name}${i.consign?' <small style="border:1px solid #000;padding:0 4px;font-size:10px">ຝາກຂາຍ</small>':''}</b><span>${fmt(i.price*i.qty)}</span></div>`).join('');
+  $('items').innerHTML=c.map(i=>`<div class="it"><div class="th">${i.image?`<img src="${i.image}" alt="">`:`<svg viewBox="0 0 120 70"><use href="${iconFor((i.category||'')+' '+i.name)}"/></svg>`}<span>${i.qty}</span></div><b>${i.name}${i.consign?' <small style="border:1px solid #000;padding:0 4px;font-size:10px">ຝາກຂາຍ</small>':''}</b><span>${!i.consign&&couponPrice(i)<i.price?`<s style="color:var(--grey-600);font-size:.85em">${fmt(i.price*i.qty)}</s> ${fmt(couponPrice(i)*i.qty)}`:fmt(i.price*i.qty)}</span></div>`).join('');
   const t=totals();
   $('totals').innerHTML=`${t.hasN?`<div class="r" style="margin-top:10px"><span>ສິນຄ້າທົ່ວໄປ</span><span>${fmt(t.sub)}</span></div>`:''}${t.d?`<div class="r"><span>ສ່ວນຫຼຸດ ${coupon}</span><span>−${fmt(t.d)}</span></div>`:''}${t.hasC?`<div class="r" style="margin-top:${t.hasN?0:10}px"><span>ສິນຄ້າຝາກຂາຍ</span><span>${fmt(t.subC)}</span></div>`:''}<div class="r"><span>ຄ່າສົ່ງ</span><span id="shipTxt">ຟຣີ</span></div><div class="r t"><span>ລວມ</span><span>${fmt(t.total)}</span></div><div style="font-size:12px;color:var(--grey-600);text-align:right">${'≈ '+fmtIn(t.total, currency==='LAK'?'THB':'LAK')}</div>${t.hasC&&t.hasN?`<div style="font-size:12px;color:var(--grey-600);margin-top:8px">ຈ່າຍ 2 ຍອດແຍກກັນ: ສິນຄ້າທົ່ວໄປ ${fmt(t.totalN)} (QR BCEL) · ສິນຄ້າຝາກຂາຍ ${fmt(t.subC)} (QR LDB)</div>`:''}`;
   $('payStack').style.display=t.hasN?'':'none'; $('payConsign').style.display=t.hasC?'block':'none';
@@ -436,6 +438,7 @@ function renderSum(){
 function shipTxt(){ const el=$('shipTxt'); if(el) el.textContent=document.querySelector('[name=del]:checked').value==='ຮັບທີ່ຮ້ານ'?'ຟຣີ':'ແຈ້ງພາຍຫຼັງ'; }
 document.querySelectorAll('[name=del]').forEach(r=>r.onchange=()=>{ $('addrBox').hidden=document.querySelector('[name=del]:checked').value==='ຮັບທີ່ຮ້ານ'; shipTxt(); });
 
+if(coupon&&RW_RE.test(coupon)) rwLoad(coupon).then(renderSum).catch(e=>{ if(e.code==='CODE_INVALID'){ coupon=null; try{ sessionStorage.removeItem('sd_coupon'); }catch(_){} } });
 try{ const u=JSON.parse(sessionStorage.getItem('sd_user')||'null'); if(u){ $('name').value=u.name||''; $('phone').value=u.phone||''; $('email').value=u.email||''; $('loginHint').textContent='ເຂົ້າສູ່ລະບົບແລ້ວ — ຄຳສັ່ງຊື້ນີ້ຈະໄດ້ແຕ້ມສະສົມ'; } }catch(_){}
 
 function setErr(id,bad){ $(id).closest('.field').classList.toggle('invalid',bad); return bad; }
@@ -481,12 +484,12 @@ async function placeOrder(){
   let bill=null;
   if(nrm.length){
     btn.textContent='ກຳລັງບັນທຶກຄຳສັ່ງຊື້...';
-    const k = 1-couponRate(), reqId = 'WEB-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));
+    const reqId = 'WEB-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));
     const refs = cons ? 'ຄູ່ກັບອໍເດີຝາກຂາຍ '+cons.orders.map(o=>o.id).join(', ') : '';
     try{
       if(t.d&&RW_RE.test(coupon)) await rwPost('hold',{code:coupon,phone:$('phone').value.trim(),request:reqId});
       const res=await apiPost('createSale',{ request_id:reqId,
-        items: nrm.map(i=>({sku:i.sku,name:i.name,qty:i.qty,price_thb:Math.round(i.price*k)})),
+        items: nrm.map(i=>({sku:i.sku,name:i.name,qty:i.qty,price_thb:couponPrice(i)})),
         customer:{name:$('name').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim()},
         payment_method:pay, delivery_method:del+($('addr').value.trim()?' — '+$('addr').value.trim():''),
         currency, coupon: t.d ? coupon : '', notes:[$('notes').value.trim(), coupon&&t.d?'ລະຫັດສ່ວນຫຼຸດ: '+coupon:'', refs].filter(Boolean).join(' | ')
