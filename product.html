@@ -482,11 +482,14 @@ function show(raw, live){
   P = mapP(raw); V = Array.isArray(raw.variants) ? raw.variants : (raw.vlist||[]); DESC = String(raw.description||'').trim();
   const m0 = (raw.media||[]).filter(m=>m&&m.url&&(m.type==='image'||m.embed));
   const m = m0.length ? m0.slice() : (P.image ? [{type:'image', url:P.image}] : []);
-  // ຮູບຂອງແຕ່ລະສີຈາກ POS (ຮູບ variant) → ເປັນສະໄລ້ຂອງສີນັ້ນ ອັດຕະໂນມັດ (ຖ້າ admin ຍັງບໍ່ໄດ້ຕິດຮູບໃຫ້ສີນັ້ນ)
+  // ຮູບ variant ຈາກ POS → ທຸກຮູບ (ບໍ່ຊ້ຳ) ເປັນສະໄລ້ ຜູກກັບ variant ນັ້ນ (ສີ/ໄຊສ໌/ລໍ້) — ສີທີ່ admin ຕິດຮູບໄວ້ແລ້ວ ໃຊ້ຂອງ admin
+  const byUrl = {}; V.forEach(v=>{ if(v.image) (byUrl[v.image]=byUrl[v.image]||[]).push(v); });
+  const one = u => (byUrl[u]||[]).length===1 ? byUrl[u][0].sku : '';
+  m.forEach(x=>{ if(x.type==='image'&&!x.color&&byUrl[x.url]){ x.color=byUrl[x.url][0].color||''; x.vsku=one(x.url); } });   // ຮູບຫຼັກ = ຮູບ variant
   const seen = new Set(m.map(x=>x.url));
-  V.forEach(v=>{ const c=v.color, u=v.image; if(!c||!u||seen.has(u)) return;
-    if(m.some(x=>x.type==='image'&&x.color&&x.color.toLowerCase()===c.toLowerCase())) return;
-    seen.add(u); m.push({type:'image', url:u, thumb:u, color:c, vauto:true}); });
+  V.forEach(v=>{ const c=v.color||'', u=v.image; if(!u||seen.has(u)) return;
+    if(c && m.some(x=>x.type==='image'&&!x.vauto&&x.color&&x.color.toLowerCase()===c.toLowerCase())) return;
+    seen.add(u); m.push({type:'image', url:u, thumb:u, color:c, vsku:one(u), vauto:true}); });
   const mk = JSON.stringify(m)+'|'+P.image;
   window._catalog=[P, ...(window._catalog||[]).filter(x=>x.sku!==P.sku)];
   document.title = `${P.name} — Sevenday Bike`;
@@ -566,9 +569,16 @@ function pick(k,v){
 function colorOf(c){ const k=String(c||'').toLowerCase(); return [...new Set(V.map(v=>v.color).filter(Boolean))].find(x=>x.toLowerCase()===k)||''; }
 function gFollow(i){
   const m=M[i]; if(!m||m.type!=='image') return;
-  const c=colorOf(m.color); if(!c||sel.color===c) return;
-  sel.color=c; if(sel.size&&!V.some(v=>v.color===c&&v.size===sel.size)) sel.size='';
-  onlyKeep('color'); render();
+  const v=m.vsku&&V.find(x=>x.sku===m.vsku);
+  if(v){   // ຮູບຂອງ variant ດຽວ → ເລືອກ ສີ + ໄຊສ໌ + ລໍ້ ຂອງ variant ນັ້ນ
+    const ns={color:v.color||'', size:v.size||'', specs:{...(v.specs||{})}};
+    if(JSON.stringify(ns)===JSON.stringify({color:sel.color,size:sel.size,specs:Object.fromEntries(Object.entries(sel.specs).filter(([,x])=>x))})) return;
+    sel=ns; render();
+  } else {
+    const c=colorOf(m.color); if(!c||sel.color===c) return;
+    sel.color=c; if(sel.size&&!V.some(v=>v.color===c&&v.size===sel.size)) sel.size='';
+    onlyKeep('color'); render();
+  }
   const j=M.indexOf(m), tr=document.getElementById('gtrack');   // ຮູບຂອງຕົວເລືອກອາດຖືກແຊກໄວ້ໜ້າ → ຢູ່ຮູບເດີມ
   if(j>=0){ tr.style.scrollBehavior='auto'; tr.scrollLeft=j*tr.clientWidth; tr.style.scrollBehavior=''; gSync(j); }
 }
