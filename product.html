@@ -302,6 +302,7 @@ main.wrap{padding-top:8px}
 .gslide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;position:relative;overflow:hidden}
 .gslide>img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
 .gslide>svg{width:62%;color:var(--grey-600)}
+.gtag{position:absolute;left:12px;bottom:12px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;z-index:2;pointer-events:none}
 .gslide iframe{border:0;width:100%;height:100%;background:#000}
 .gslide.yt iframe{height:auto;aspect-ratio:16/9}
 .gslide.tt iframe{width:auto;max-width:100%;aspect-ratio:9/16;background:#fff}
@@ -513,7 +514,8 @@ function render(){
   const swatch=x=>{ const m=M.find(m=>m.type==='image'&&m.color&&m.color.toLowerCase()===x.toLowerCase()); return m?`<img src="${esc(m.thumb||m.url)}" alt="">`:''; };
   document.getElementById('colors').innerHTML=colors.map(x=>{ const sw=swatch(x), any=V.some(v=>v.color===x&&v.stock>0);
     return `<button class="${sel.color===x?'on':''} ${sw?'sw':''}" data-color="${esc(x)}" title="${any?'':'ໝົດ'}">${sw}${esc(x)}</button>`; }).join('');
-  document.getElementById('sizes').innerHTML=sizes.map(x=>{ const ok=V.some(v=>v.size===x&&vMatch(v,'size')&&v.stock>0);
+  const sizesShown = sel.color ? sizes.filter(x=>V.some(v=>v.color===sel.color&&v.size===x)) : sizes;   // ເລືອກສີແລ້ວ → ສະແດງສະເພາະໄຊສ໌ທີ່ສີນັ້ນມີ
+  document.getElementById('sizes').innerHTML=sizesShown.map(x=>{ const ok=V.some(v=>v.size===x&&vMatch(v,'size')&&v.stock>0);
     return `<button class="${sel.size===x?'on':''}" ${ok?'':'disabled'} data-size="${esc(x)}">${esc(x)}</button>`; }).join('');
 
   const sk=specKeys().filter(k=>new Set(V.map(v=>(v.specs||{})[k]).filter(Boolean)).size>0);
@@ -551,6 +553,18 @@ function pick(k,v){
   if(k==='color'&&sel.color){ const i=M.findIndex(m=>m.color&&m.color.toLowerCase()===sel.color.toLowerCase()); if(i>=0) gGo(i); }
 }
 
+/* ---------- ສະໄລ້ຮູບ ↔ ສີ: ເລື່ອນໄປຮູບທີ່ຕິດສີໄວ້ (ໃນ admin) → ເລືອກສີນັ້ນໃຫ້ ແລະ ສະແດງໄຊສ໌ຂອງສີນັ້ນ ---------- */
+function colorOf(c){ const k=String(c||'').toLowerCase(); return [...new Set(V.map(v=>v.color).filter(Boolean))].find(x=>x.toLowerCase()===k)||''; }
+function gFollow(i){
+  const m=M[i]; if(!m||m.type!=='image') return;
+  const c=colorOf(m.color); if(!c||sel.color===c) return;
+  sel.color=c; if(sel.size&&!V.some(v=>v.color===c&&v.size===sel.size)) sel.size='';
+  onlyKeep('color'); render();
+  const j=M.indexOf(m), tr=document.getElementById('gtrack');   // ຮູບຂອງຕົວເລືອກອາດຖືກແຊກໄວ້ໜ້າ → ຢູ່ຮູບເດີມ
+  if(j>=0){ tr.style.scrollBehavior='auto'; tr.scrollLeft=j*tr.clientWidth; tr.style.scrollBehavior=''; gSync(j); }
+}
+function gUser(i){ gGo(i); gFollow(gi); }
+
 /* ---------- gallery: images + videos (MP4 on Drive, TikTok, YouTube) ---------- */
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"/></svg>';
@@ -559,7 +573,7 @@ function renderGallery(){
   const tr=document.getElementById('gtrack');
   if(!M.length){ tr.innerHTML=`<div class="gslide"><svg viewBox="0 0 120 70"><use href="${iconFor(P.category+' '+P.name)}"/></svg></div>`; return; }
   tr.innerHTML = M.map((m,i)=>{
-    if(m.type==='image') return `<div class="gslide"><img src="${esc(m.url)}" alt="${esc(P.name)}" ${i?'loading="lazy"':''} draggable="false"></div>`;
+    if(m.type==='image') return `<div class="gslide"><img src="${esc(m.url)}" alt="${esc(P.name)}" ${i?'loading="lazy"':''} draggable="false">${m.color&&colorOf(m.color)?`<span class="gtag">${esc(colorOf(m.color))}</span>`:''}</div>`;
     const cls = m.type==='tiktok'?'tt':m.type==='youtube'?'yt':'mp';
     const bg = m.thumb ? ` style="background-image:url('${esc(m.thumb)}')"` : '';
     return `<div class="gslide ${cls}" data-i="${i}"><button class="gposter ${cls}"${bg} data-play="${i}" aria-label="ເບິ່ງວິດີໂອ"><span class="pl">${PLAY}</span><small>${m.type==='tiktok'?'TikTok':m.type==='youtube'?'YouTube':''}</small></button></div>`;
@@ -597,11 +611,11 @@ document.getElementById('colors').addEventListener('click',e=>{ const b=e.target
 document.getElementById('sizes').addEventListener('click',e=>{ const b=e.target.closest('[data-size]'); if(b&&!b.disabled) pick('size',b.dataset.size); });
 (function(){
   const tr=document.getElementById('gtrack'); let t;
-  tr.addEventListener('scroll',()=>{ clearTimeout(t); t=setTimeout(()=>{ const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)); if(i!==gi) gSync(i); },80); },{passive:true});
+  tr.addEventListener('scroll',()=>{ clearTimeout(t); t=setTimeout(()=>{ const i=Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth)); if(i!==gi){ gSync(i); gFollow(i); } },80); },{passive:true});
   tr.addEventListener('click',e=>{ const b=e.target.closest('[data-play]'); if(b) playVideo(+b.dataset.play); });
-  document.getElementById('thumbs').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(b) gGo(+b.dataset.g); });
-  document.getElementById('gPrev').onclick=()=>gGo(gi-1); document.getElementById('gNext').onclick=()=>gGo(gi+1);
-  document.addEventListener('keydown',e=>{ if(!M.length||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if(e.key==='ArrowLeft') gGo(gi-1); if(e.key==='ArrowRight') gGo(gi+1); });
+  document.getElementById('thumbs').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(b) gUser(+b.dataset.g); });
+  document.getElementById('gPrev').onclick=()=>gUser(gi-1); document.getElementById('gNext').onclick=()=>gUser(gi+1);
+  document.addEventListener('keydown',e=>{ if(!M.length||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; if(e.key==='ArrowLeft') gUser(gi-1); if(e.key==='ArrowRight') gUser(gi+1); });
   addEventListener('resize',()=>{ tr.style.scrollBehavior='auto'; tr.scrollLeft=gi*tr.clientWidth; tr.style.scrollBehavior=''; });
 })();
 function setQty(d){ const i=document.getElementById('qty'); i.value=Math.max(1,(parseInt(i.value)||1)+d); }
