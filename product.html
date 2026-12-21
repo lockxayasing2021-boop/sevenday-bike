@@ -480,7 +480,14 @@ async function load(){
 let LIVE = false, mediaKey = null;
 function show(raw, live){
   P = mapP(raw); V = Array.isArray(raw.variants) ? raw.variants : (raw.vlist||[]); DESC = String(raw.description||'').trim();
-  const m = (raw.media||[]).filter(m=>m&&m.url&&(m.type==='image'||m.embed)), mk = JSON.stringify(m)+'|'+P.image;
+  const m0 = (raw.media||[]).filter(m=>m&&m.url&&(m.type==='image'||m.embed));
+  const m = m0.length ? m0.slice() : (P.image ? [{type:'image', url:P.image}] : []);
+  // ຮູບຂອງແຕ່ລະສີຈາກ POS (ຮູບ variant) → ເປັນສະໄລ້ຂອງສີນັ້ນ ອັດຕະໂນມັດ (ຖ້າ admin ຍັງບໍ່ໄດ້ຕິດຮູບໃຫ້ສີນັ້ນ)
+  const seen = new Set(m.map(x=>x.url));
+  V.forEach(v=>{ const c=v.color, u=v.image; if(!c||!u||seen.has(u)) return;
+    if(m.some(x=>x.type==='image'&&x.color&&x.color.toLowerCase()===c.toLowerCase())) return;
+    seen.add(u); m.push({type:'image', url:u, thumb:u, color:c, vauto:true}); });
+  const mk = JSON.stringify(m)+'|'+P.image;
   window._catalog=[P, ...(window._catalog||[]).filter(x=>x.sku!==P.sku)];
   document.title = `${P.name} — Sevenday Bike`;
   if (window.sdTrack && window._sdViewed !== P.sku) { window._sdViewed = P.sku; sdTrack('view_product', { sku: P.sku, name: P.name, value: P.price }); }
@@ -538,6 +545,8 @@ function render(){
 function applyVariantImage(){   // รูปของตัวเลือกที่เลือก (ถ้ามี) ขึ้นเป็นรูปแรกของแกลเลอรี
   const u=window._needPick?'':(current().vimage||''), cur=M[0]&&M[0].vimg?M[0].url:'';
   if(u===cur) return;
+  const k=u?M.findIndex(x=>!x.vimg&&x.url===u):-1;   // ຮູບນີ້ມີໃນສະໄລ້ແລ້ວ (ສະໄລ້ສີ) → ເລື່ອນໄປຫາ ບໍ່ແຊກຊ້ຳ
+  if(k>=0){ if(cur){ M.shift(); renderGallery(); } const j=M.findIndex(x=>x.url===u); if(j!==gi) gGo(j); return; }
   if(cur) M.shift();
   if(u) M.unshift({type:'image',url:u,thumb:u,vimg:true});
   renderGallery();
