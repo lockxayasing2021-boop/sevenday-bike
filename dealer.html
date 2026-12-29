@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<script src="sd-api.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="Sevenday">
+<meta name="robots" content="noindex">
+<title>ຂາຍສົ່ງສຳລັບຕົວແທນ — Sevenday Bike</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Noto+Sans+Lao:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#000;--ink:#1C1C1C;--grey-900:#2B2B2B;--grey-600:#6E6E6E;--grey-300:#D4D4D4;
+  --grey-100:#F3F3F3;--white:#FFF;
+  --font:'Archivo','Noto Sans Lao',system-ui,sans-serif;
+  --wrap:1320px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--ink);background:var(--white);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+:focus-visible{outline:2px solid var(--black);outline-offset:2px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 28px;border-radius:999px;font-weight:700;font-size:15px;transition:background .2s,color .2s}
+.btn-black{background:var(--black);color:var(--white)}
+.btn-black:hover{background:var(--grey-900)}
+.btn-line{border:2px solid var(--black)}
+.btn-line:hover{background:var(--black);color:var(--white)}
+
+/* ── ສ່ວນຫົວ/ທ້າຍໜ້າ (layout.js) — ຊຸດດຽວກັບໜ້າອື່ນ (contact.html) ── */
+/* ── Announcement ── */
+.announce{background:var(--black);color:var(--white);font-size:13px;text-align:center;padding:8px 20px}
+.announce a{text-decoration:underline;text-underline-offset:3px}
+
+/* ── Header ── */
+.header{background:var(--white);border-bottom:1px solid var(--grey-300);position:sticky;top:0;z-index:50}
+.header-row{display:flex;align-items:center;gap:24px;height:76px}
+.menu-btn{display:none;width:40px;height:40px;align-items:center;justify-content:center}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-mark{width:42px;height:42px;background:var(--black);color:var(--white);display:grid;place-items:center;font-weight:900;font-size:20px;letter-spacing:-1px}
+.logo-text{font-weight:900;font-size:22px;letter-spacing:-.5px;line-height:1}
+.logo-text small{display:block;font-size:11px;font-weight:500;color:var(--grey-600);letter-spacing:0;margin-top:3px}
+.search{flex:1;display:flex;max-width:640px;border:2px solid var(--black);border-radius:999px;overflow:hidden;height:46px}
+.search input{flex:1;border:none;padding:0 20px;font:inherit;font-size:15px;outline:none;min-width:0}
+.search button{width:56px;background:var(--black);color:var(--white);display:grid;place-items:center}
+.hdr-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.hdr-link{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;position:relative}
+.hdr-link:hover{background:var(--grey-100)}
+.hdr-link svg{width:24px;height:24px}
+.cart-count{position:absolute;top:0;right:4px;background:var(--black);color:var(--white);font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.cur-toggle{display:flex;border:1px solid var(--grey-300);border-radius:999px;overflow:hidden;font-size:12px;font-weight:700;margin-right:6px}
+.cur-toggle button{padding:6px 10px}
+.cur-toggle button.on{background:var(--black);color:var(--white)}
+
+/* ── Mega nav ── */
+.nav{background:var(--black);color:var(--white);position:relative}
+.nav-list{display:flex;list-style:none;height:50px}
+.nav-item{position:static}
+.nav-item>a{display:flex;align-items:center;height:100%;padding:0 16px;font-weight:700;font-size:14px;white-space:nowrap}
+.nav-item>a:hover,.nav-item:focus-within>a{background:var(--grey-900)}
+.nav-item.sale>a{background:var(--white);color:var(--black);margin-left:auto}
+.nav-list .push{margin-left:auto}
+.mega{position:absolute;left:0;right:0;top:100%;background:var(--white);color:var(--ink);border-bottom:1px solid var(--grey-300);box-shadow:0 18px 30px -18px rgba(0,0,0,.35);display:none}
+.nav-item:hover .mega,.nav-item:focus-within .mega{display:block}
+.mega-inner{display:grid;grid-template-columns:repeat(4,1fr) 1.3fr;gap:32px;padding:28px 20px 36px}
+.mega h4{font-size:15px;font-weight:800;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--black)}
+.mega ul{list-style:none}
+.mega li a{display:block;padding:5px 0;font-size:14px;color:var(--grey-900)}
+.mega li a:hover{text-decoration:underline}
+.mega-feature{background:var(--black);color:var(--white);padding:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:200px}
+.mega-feature b{font-size:22px;font-weight:900;line-height:1.15;margin-bottom:12px}
+.mega-feature span{font-size:13px;text-decoration:underline}
+
+/* ── Collect strip ── */
+.collect{background:var(--grey-100);font-size:13px}
+.collect .wrap{display:flex;align-items:center;gap:10px;height:42px}
+.collect strong{font-weight:700}
+.collect a{margin-left:auto;text-decoration:underline;font-weight:600}
+
+/* ── Sections ── */
+.section{padding:56px 0 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.sec-head h2{font-size:clamp(24px,2.6vw,32px);font-weight:900;letter-spacing:-.6px;line-height:1.1}
+.sec-head a{font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+
+/* Categories */
+.cats{display:grid;grid-template-columns:repeat(9,1fr);gap:16px}
+.cat{text-align:center}
+.cat-circle{aspect-ratio:1;border-radius:50%;background:var(--grey-100);display:grid;place-items:center;margin-bottom:10px;transition:background .2s}
+.cat:hover .cat-circle{background:var(--grey-300)}
+.cat-circle svg{width:56%;height:auto}
+.cat span{font-weight:700;font-size:14px;line-height:1.25;display:block}
+
+/* Promo tiles */
+.promo-sm{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{position:relative;aspect-ratio:4/3;padding:22px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.tile b{font-size:22px;font-weight:900;line-height:1.1;letter-spacing:-.4px;position:relative;z-index:1}
+.tile span{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;position:relative;z-index:1}
+.tile .big{font-size:44px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+.tile svg.bg{position:absolute;right:-10%;bottom:-12%;width:70%;opacity:.18}
+.t-black{background:var(--black);color:var(--white)}
+.t-grey{background:var(--grey-100)}
+.t-line{border:2px solid var(--black)}
+.t-mid{background:#3A3A3A;color:var(--white)}
+.promo-lg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.promo-lg .tile{aspect-ratio:16/8;padding:32px}
+.promo-lg .tile b{font-size:clamp(24px,2.8vw,36px)}
+
+/* Product rail */
+.rail-wrap{position:relative}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 64px)/5);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.rail::-webkit-scrollbar{display:none}
+.rail-btn{position:absolute;top:34%;width:42px;height:42px;border-radius:50%;background:var(--white);border:1px solid var(--grey-300);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.12);z-index:2}
+.rail-btn.prev{left:-14px}.rail-btn.next{right:-14px}
+.card{scroll-snap-align:start;display:flex;flex-direction:column;position:relative}
+.card-img{aspect-ratio:1;background:var(--grey-100);display:grid;place-items:center;margin-bottom:12px;position:relative;overflow:hidden}
+.card-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .3s}
+.card:hover .card-img img{transform:scale(1.04)}
+.card-img svg{width:70%;color:var(--grey-600)}
+.badges{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;z-index:1}
+.badge{font-size:12px;font-weight:800;padding:4px 8px;line-height:1.2}
+.b-off{background:var(--black);color:var(--white)}
+.b-low{background:var(--white);color:var(--black);border:1px solid var(--black)}
+.b-new{background:var(--grey-300);color:var(--black)}
+.b-out{background:var(--grey-600);color:var(--white)}
+.card-brand{font-size:13px;color:var(--grey-600);font-weight:600}
+.card-name{font-weight:700;font-size:15px;line-height:1.3;margin:2px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
+.card-name:hover{text-decoration:underline}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price .now{font-size:18px;font-weight:900}
+.price .was{font-size:13px;color:var(--grey-600);text-decoration:line-through}
+.card.on-sale .price .now{background:var(--black);color:var(--white);padding:0 6px}
+.sizes{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.sizes span{font-size:11px;font-weight:700;border:1px solid var(--grey-300);padding:3px 7px}
+.add-btn{margin-top:12px;height:40px;border:2px solid var(--black);border-radius:999px;font-weight:700;font-size:14px;transition:background .2s,color .2s}
+.add-btn:hover{background:var(--black);color:var(--white)}
+.add-btn:disabled{border-color:var(--grey-300);color:var(--grey-600);cursor:not-allowed;background:none}
+.skeleton .card-img{animation:pulse 1.2s infinite}
+.skeleton .card-name,.skeleton .price{background:var(--grey-100);color:transparent;min-height:16px}
+@keyframes pulse{50%{opacity:.5}}
+
+/* Brands */
+.brands{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--grey-300);border-left:1px solid var(--grey-300)}
+.brands a{height:96px;display:grid;place-items:center;border-right:1px solid var(--grey-300);border-bottom:1px solid var(--grey-300);font-weight:900;font-size:20px;letter-spacing:-.5px;color:var(--grey-600);transition:color .2s,background .2s}
+.brands a:hover{color:var(--black);background:var(--grey-100)}
+
+/* Workshop band */
+.workshop{background:var(--black);color:var(--white);margin-top:56px}
+.workshop .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;padding-top:56px;padding-bottom:56px;align-items:center}
+.workshop h2{font-size:clamp(28px,3.4vw,44px);font-weight:900;letter-spacing:-1px;line-height:1.05;margin-bottom:14px}
+.workshop p{opacity:.8;max-width:480px;margin-bottom:24px}
+.pkgs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--grey-900);border:1px solid var(--grey-900)}
+.pkg{background:var(--black);padding:22px 18px}
+.pkg b{display:block;font-size:17px;font-weight:800;margin-bottom:4px}
+.pkg .p{font-size:22px;font-weight:900;margin:8px 0}
+.pkg small{display:block;font-size:12px;opacity:.65;line-height:1.45}
+
+/* USP */
+.usp{border-top:1px solid var(--grey-300);border-bottom:1px solid var(--grey-300);margin-top:56px}
+.usp .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.usp a{display:flex;gap:14px;align-items:center;padding:26px 16px}
+.usp a+a{border-left:1px solid var(--grey-300)}
+.usp svg{width:34px;height:34px;flex-shrink:0}
+.usp b{display:block;font-size:15px;font-weight:800}
+.usp small{color:var(--grey-600);font-size:13px}
+
+/* SEO / FAQ */
+.about-shop{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.about-shop p{color:var(--grey-900);margin-bottom:12px;max-width:62ch}
+.faq details{border-bottom:1px solid var(--grey-300)}
+.faq summary{font-weight:700;padding:16px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:'+';font-size:22px;line-height:1}
+.faq details[open] summary::after{content:'–'}
+.faq details p{padding-bottom:16px;color:var(--grey-900)}
+
+/* Newsletter */
+.news{background:var(--grey-100);margin-top:56px}
+.news .wrap{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-top:36px;padding-bottom:36px;flex-wrap:wrap}
+.news h3{font-size:24px;font-weight:900;letter-spacing:-.4px}
+.news small{color:var(--grey-600)}
+.news form{display:flex;flex:1;max-width:520px;min-width:260px}
+.news input{flex:1;height:50px;border:2px solid var(--black);border-right:none;padding:0 18px;font:inherit;min-width:0}
+.news button{height:50px;padding:0 26px;background:var(--black);color:var(--white);font-weight:700}
+
+/* Footer */
+.footer{background:var(--black);color:#BDBDBD;font-size:14px}
+.foot-grid{display:grid;grid-template-columns:1.4fr repeat(5,1fr);gap:32px;padding:56px 0 40px}
+.footer h4{color:var(--white);font-size:15px;font-weight:800;margin-bottom:14px}
+.footer ul{list-style:none}
+.footer li{margin-bottom:9px}
+.footer a:hover{color:var(--white);text-decoration:underline}
+.foot-brand p{margin:14px 0;max-width:300px;line-height:1.6}
+.foot-brand .logo-mark{background:var(--white);color:var(--black)}
+.foot-brand .logo-text{color:var(--white)}
+.social{display:flex;gap:10px}
+.social a{width:38px;height:38px;border:1px solid #444;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--white)}
+.foot-bottom{border-top:1px solid #333;padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px}
+.pay{display:flex;gap:8px;flex-wrap:wrap}
+.pay span{border:1px solid #444;padding:4px 10px;font-weight:700;font-size:12px;color:var(--white)}
+
+/* Drawer (mobile) */
+.drawer{position:fixed;inset:0;z-index:100;display:none}
+.drawer.open{display:block}
+.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.drawer-panel{position:absolute;top:0;left:0;bottom:0;width:min(360px,88vw);background:var(--white);overflow-y:auto;padding-bottom:40px}
+.drawer-top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--black);color:var(--white);font-weight:800}
+.drawer details{border-bottom:1px solid var(--grey-300)}
+.drawer summary,.drawer .d-link{display:flex;justify-content:space-between;padding:16px 20px;font-weight:700;list-style:none;cursor:pointer}
+.drawer summary::after{content:'+'}
+.drawer details[open] summary::after{content:'–'}
+.drawer details ul{list-style:none;padding:0 20px 12px 32px}
+.drawer details li a{display:block;padding:7px 0;color:var(--grey-900)}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--black);color:var(--white);padding:14px 22px;font-weight:600;z-index:200;transition:transform .3s,visibility .3s;display:flex;gap:14px;align-items:center;visibility:hidden}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast a{text-decoration:underline}
+
+/* ── Responsive ── */
+@media (max-width:1100px){
+  .rail{grid-auto-columns:calc((100% - 48px)/4)}
+  .cats{grid-template-columns:repeat(9,120px);overflow-x:auto;scrollbar-width:none}
+  .mega-inner{grid-template-columns:repeat(3,1fr)}
+  .mega-feature{display:none}
+  .foot-grid{grid-template-columns:repeat(3,1fr)}
+  .foot-brand{grid-column:1/-1}
+}
+@media (max-width:860px){
+  .nav,.hdr-link.hide-m,.cur-toggle{display:none}
+  .menu-btn{display:flex}
+  .header-row{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px 14px}
+  .search{order:5;max-width:none;flex-basis:100%;height:42px}
+  .logo-text small{display:none}
+  .logo-text{font-size:17px}
+  .logo-mark{width:36px;height:36px;font-size:17px}
+  .hdr-link{padding:4px 6px;font-size:11px}
+  .header-row{flex-wrap:wrap}
+  .hdr-links{flex-shrink:0}
+  .cats{grid-template-columns:repeat(9,96px)}
+  .slide{grid-template-columns:1fr;height:auto;padding:40px 0 56px}
+  .slide-text{padding:0 20px}
+  .slide-art{display:none}
+  .hero-arrow{display:none}
+  .rail{grid-auto-columns:calc((100% - 16px)/2.2)}
+  .rail-btn{display:none}
+  .promo-sm{grid-template-columns:1fr 1fr}
+  .promo-lg{grid-template-columns:1fr}
+  .brands{grid-template-columns:repeat(3,1fr)}
+  .workshop .wrap{grid-template-columns:1fr}
+  .pkgs{grid-template-columns:1fr}
+  .usp .wrap{grid-template-columns:1fr 1fr}
+  .usp a+a{border-left:none}
+  .about-shop{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .collect a{display:none}
+}
+
+
+
+/* ── Page hero ── */
+.phero{background:var(--black);color:var(--white)}
+.phero-in{padding-top:36px;padding-bottom:36px}
+.phero .crumbs-h{font-size:13px;opacity:.75;margin-bottom:14px}
+.phero .crumbs-h a{text-decoration:underline;text-underline-offset:3px}
+.phero h1{font-size:clamp(32px,4.6vw,56px);font-weight:900;line-height:1.05;letter-spacing:-1.5px}
+.phero p{font-size:17px;opacity:.85;margin-top:14px;max-width:640px}
+
+/* ── ຂາຍສົ່ງ (ຕົວແທນ) ── */
+.dw{padding:24px 20px 72px}
+.dw-box{border:1.5px solid var(--grey-300);padding:24px;max-width:560px;display:flex;flex-direction:column;gap:14px}
+.dw-box h2{font-size:22px;font-weight:900}
+.dw-box label,.dw-form label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.dw input,.dw select,.dw textarea{font:inherit;font-size:16px;font-weight:400;height:48px;padding:0 14px;border:1px solid var(--grey-300);background:#fff;border-radius:0;width:100%}
+.dw textarea{height:84px;padding:12px 14px;resize:vertical}
+.dw-tabs{display:flex;gap:4px;border-bottom:1px solid var(--grey-300);margin-bottom:18px;overflow-x:auto}
+.dw-tabs button{flex:none;padding:14px 16px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px}
+.dw-tabs button.on{border-color:#000}
+.dw-info{background:var(--grey-100);padding:12px 16px;font-size:14px;margin-bottom:16px}
+.dw-bar{display:flex;gap:10px;margin-bottom:8px}.dw-bar select{width:auto;max-width:45%}
+.dw-row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--grey-300)}
+.dw-row img,.dw-ph{width:64px;height:64px;object-fit:contain;background:var(--grey-100)}
+.dw-row b{display:block;font-size:15px;line-height:1.35}
+.dw-row small{color:var(--grey-600);font-size:13px}
+.dw-p{font-weight:900;font-size:17px}.dw-p s{font-weight:400;font-size:13px;color:var(--grey-600);margin-left:6px}
+.dw-q{display:flex;align-items:center;border:1.5px solid #000;height:44px}
+.dw-q button{width:40px;height:100%;font-size:20px;font-weight:700}
+.dw .dw-q input{width:46px;height:100%;border:0;padding:0;text-align:center;font-weight:700}
+.dw-form{display:flex;flex-direction:column;gap:14px;max-width:560px;margin-top:20px}
+.dw-sum{display:flex;justify-content:space-between;gap:12px;font-size:20px;font-weight:900}
+.dw-sum small{display:block;font-size:13px;font-weight:400;color:var(--grey-600);text-align:right}
+.dw-err{color:#b00020;font-weight:700;font-size:14px}
+.dw-ord{border:1px solid var(--grey-300);padding:16px;margin-bottom:12px}
+.dw-ord header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dw-st{font-size:12px;font-weight:800;border:1px solid #000;padding:2px 8px;margin-left:8px}
+.dw-ord ul{list-style:none;font-size:14px;margin-top:8px;color:var(--grey-900)}
+.dw-stick{position:sticky;bottom:0;background:#000;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;margin-top:16px;font-weight:700;width:100%;text-align:left}
+.dw-empty{padding:48px 20px;text-align:center;color:var(--grey-600)}
+.btn[disabled]{opacity:.5;cursor:default}
+@media(max-width:560px){.dw-row{grid-template-columns:52px 1fr}.dw-row img,.dw-ph{width:52px;height:52px}.dw-row .dw-q{grid-column:2;justify-self:start}}
+</style>
+</head>
+<body>
+
+<section class="phero"><div class="wrap phero-in"><nav class="crumbs-h"><a href="account.html" id="dwBack"></a></nav><h1 id="dwH1"></h1></div></section>
+<main class="wrap dw" id="dw" translate="no"></main>
+
+<script src="i18n.js"></script>
+<script src="layout.js"></script>
+<script>
+/* ໜ້າຂາຍສົ່ງສຳລັບຕົວແທນ — Edge Function dealer-web (POS supabase/175)
+ * ລາຄາສົ່ງມາຈາກຖານຂໍ້ມູນ ສະເພາະບັນຊີທີ່ຮ້ານອະນຸມັດແລ້ວ · ບໍ່ເກັບລາຄາສົ່ງໄວ້ໃນເຄື່ອງ (ກະຕ່າເກັບແຕ່ລະຫັດ + ຈຳນວນ) */
+const DW_API = 'https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/dealer-web';
+const PROV = ['ນະຄອນຫຼວງວຽງຈັນ','ຜົ້ງສາລີ','ຫຼວງນ້ຳທາ','ອຸດົມໄຊ','ບໍ່ແກ້ວ','ຫຼວງພະບາງ','ຫົວພັນ','ໄຊຍະບູລີ','ຊຽງຂວາງ','ວຽງຈັນ','ບໍລິຄຳໄຊ','ຄຳມ່ວນ','ສະຫວັນນະເຂດ','ສາລະວັນ','ເຊກອງ','ຈຳປາສັກ','ອັດຕະປື','ໄຊສົມບູນ'];
+const TX = {
+  h1: { lo: 'ຂາຍສົ່ງສຳລັບຕົວແທນ', th: 'ขายส่งสำหรับตัวแทน', en: 'Wholesale for dealers' }, back: { lo: 'ບັນຊີຂອງຂ້ອຍ', th: 'บัญชีของฉัน', en: 'My account' },
+  loading: { lo: 'ກຳລັງໂຫຼດ...', th: 'กำลังโหลด...', en: 'Loading...' }, retry: { lo: 'ລອງອີກຄັ້ງ', th: 'ลองอีกครั้ง', en: 'Try again' }, ERROR: { lo: 'ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່', th: 'เชื่อมต่อไม่ได้ กรุณาลองใหม่', en: 'Couldn\'t connect. Please try again' },
+  closedH: { lo: 'ຍັງບໍ່ເປີດຂາຍສົ່ງ', th: 'ยังไม่เปิดขายส่ง', en: 'Wholesale isn\'t open yet' }, closedP: { lo: 'ຕິດຕໍ່ຮ້ານໄດ້ຖ້າສົນໃຈເປັນຕົວແທນ', th: 'ติดต่อร้านได้หากสนใจเป็นตัวแทน', en: 'Contact the shop if you\'d like to become a dealer' },
+  reqH: { lo: 'ຂໍເປັນຕົວແທນ', th: 'ขอเป็นตัวแทน', en: 'Apply to be a dealer' }, reqP: { lo: 'ຮ້ານຈະກວດຄຳຂໍ ແລະ ຕິດຕໍ່ຕາມເບີໂທໃນບັນຊີ. ເມື່ອອະນຸມັດແລ້ວ ທ່ານຈະເຫັນລາຄາສົ່ງຢູ່ໜ້ານີ້', th: 'ร้านจะตรวจคำขอและติดต่อตามเบอร์ในบัญชี เมื่ออนุมัติแล้วคุณจะเห็นราคาส่งในหน้านี้', en: 'The shop reviews your request and contacts you on your account\'s phone number. Once approved, you\'ll see wholesale prices here' },
+  prov: { lo: 'ແຂວງຂອງຮ້ານທ່ານ', th: 'แขวงที่ร้านคุณอยู่', en: 'Your shop\'s province' }, pick: { lo: 'ເລືອກແຂວງ', th: 'เลือกแขวง', en: 'Choose a province' }, reqB: { lo: 'ສົ່ງຄຳຂໍ', th: 'ส่งคำขอ', en: 'Send request' },
+  penH: { lo: 'ລໍຖ້າຮ້ານອະນຸມັດ', th: 'รอร้านอนุมัติ', en: 'Waiting for approval' }, penP: { lo: 'ໄດ້ຮັບຄຳຂໍແລ້ວ ຮ້ານຈະຕິດຕໍ່ກັບ', th: 'ได้รับคำขอแล้ว ร้านจะติดต่อกลับ', en: 'We have your request and will contact you' },
+  susH: { lo: 'ບັນຊີຕົວແທນຖືກລະງັບ', th: 'บัญชีตัวแทนถูกระงับ', en: 'Dealer account suspended' }, susP: { lo: 'ກະລຸນາຕິດຕໍ່ຮ້ານ', th: 'กรุณาติดต่อร้าน', en: 'Please contact the shop' },
+  tCat: { lo: 'ສິນຄ້າ', th: 'สินค้า', en: 'Products' }, tCart: { lo: 'ກະຕ່າ', th: 'ตะกร้า', en: 'Cart' }, tOrd: { lo: 'ອໍເດີ', th: 'ออเดอร์', en: 'Orders' },
+  min: { lo: 'ຍອດສັ່ງຂັ້ນຕ່ຳ', th: 'ยอดสั่งขั้นต่ำ', en: 'Minimum order' }, prepay: { lo: 'ຈ່າຍກ່ອນສົ່ງຂອງ', th: 'จ่ายก่อนส่งของ', en: 'Pay before delivery' }, cod: { lo: 'ຈ່າຍຕອນຮັບຂອງ', th: 'จ่ายตอนรับของ', en: 'Pay on delivery' },
+  find: { lo: 'ຄົ້ນຫາຊື່ ຫຼື ລະຫັດ', th: 'ค้นหาชื่อหรือรหัส', en: 'Search name or code' }, all: { lo: 'ທຸກໝວດ', th: 'ทุกหมวด', en: 'All categories' },
+  bike: { lo: 'ລົດຖີບ', th: 'จักรยาน', en: 'Bikes' }, parts: { lo: 'ອາໄຫຼ່', th: 'อะไหล่', en: 'Parts' }, accessories: { lo: 'ອຸປະກອນ', th: 'อุปกรณ์', en: 'Accessories' }, apparel: { lo: 'ເຄື່ອງນຸ່ງ', th: 'เสื้อผ้า', en: 'Apparel' }, lifestyle: { lo: 'ໄລຟ໌ສະໄຕລ໌', th: 'ไลฟ์สไตล์', en: 'Lifestyle' },
+  left: { lo: 'ເຫຼືອ', th: 'เหลือ', en: 'In stock:' }, out: { lo: 'ໝົດ', th: 'หมด', en: 'Out of stock' }, retail: { lo: 'ລາຄາປົກກະຕິ', th: 'ราคาปกติ', en: 'Retail price' }, more: { lo: 'ສະແດງເພີ່ມ', th: 'แสดงเพิ่ม', en: 'Show more' },
+  none: { lo: 'ບໍ່ພົບສິນຄ້າ', th: 'ไม่พบสินค้า', en: 'No products found' }, cartNone: { lo: 'ກະຕ່າຫວ່າງ', th: 'ตะกร้าว่าง', en: 'Your cart is empty' }, ordNone: { lo: 'ຍັງບໍ່ມີອໍເດີ', th: 'ยังไม่มีออเดอร์', en: 'No orders yet' },
+  addr: { lo: 'ທີ່ຢູ່ຈັດສົ່ງ', th: 'ที่อยู่จัดส่ง', en: 'Delivery address' }, note: { lo: 'ໝາຍເຫດ (ບໍ່ບັງຄັບ)', th: 'หมายเหตุ (ไม่บังคับ)', en: 'Note (optional)' }, total: { lo: 'ລວມ', th: 'รวม', en: 'Total' },
+  send: { lo: 'ສົ່ງອໍເດີ', th: 'ส่งออเดอร์', en: 'Place order' }, sending: { lo: 'ກຳລັງສົ່ງ...', th: 'กำลังส่ง...', en: 'Sending...' }, after: { lo: 'ຮ້ານຈະຕິດຕໍ່ຢືນຢັນຂອງ, ຄ່າສົ່ງ ແລະ ການຈ່າຍເງິນ', th: 'ร้านจะติดต่อยืนยันของ ค่าส่ง และการจ่ายเงิน', en: 'The shop will contact you to confirm items, shipping cost and payment' },
+  done: { lo: 'ຮັບອໍເດີແລ້ວ', th: 'รับออเดอร์แล้ว', en: 'Order received' }, due: { lo: 'ຍັງຄ້າງຈ່າຍ', th: 'ค้างจ่าย', en: 'Due' }, paid: { lo: 'ຈ່າຍຄົບແລ້ວ', th: 'จ่ายครบแล้ว', en: 'Paid' },
+  waiting: { lo: 'ລໍຖ້າຮ້ານຢືນຢັນ', th: 'รอร้านยืนยัน', en: 'Waiting for confirmation' }, confirmed: { lo: 'ຢືນຢັນແລ້ວ', th: 'ยืนยันแล้ว', en: 'Confirmed' }, cancelled: { lo: 'ຍົກເລີກ', th: 'ยกเลิก', en: 'Cancelled' },
+  MIN_ORDER: { lo: 'ຍອດບໍ່ເຖິງຂັ້ນຕ່ຳ', th: 'ยอดไม่ถึงขั้นต่ำ', en: 'Below the minimum order:' }, PRICE_CHANGED: { lo: 'ລາຄາປ່ຽນແລ້ວ ກວດຍອດໃໝ່ ແລ້ວກົດສົ່ງອີກຄັ້ງ', th: 'ราคาเปลี่ยนแล้ว ตรวจยอดใหม่แล้วกดส่งอีกครั้ง', en: 'Prices changed. Check the new total and send again' },
+  OUT_OF_STOCK: { lo: 'ຂອງບໍ່ພໍ ກະລຸນາຫຼຸດຈຳນວນ', th: 'ของไม่พอ กรุณาลดจำนวน', en: 'Not enough stock. Please reduce the quantity' }, ITEM_GONE: { lo: 'ມີສິນຄ້າທີ່ບໍ່ຂາຍສົ່ງແລ້ວ ລະບົບເອົາອອກຈາກກະຕ່າໃຫ້', th: 'มีสินค้าที่ไม่ขายส่งแล้ว ระบบเอาออกจากตะกร้าให้', en: 'An item is no longer sold wholesale and was removed from your cart' },
+  NO_ADDRESS: { lo: 'ກະລຸນາໃສ່ທີ່ຢູ່ຈັດສົ່ງ', th: 'กรุณาใส่ที่อยู่จัดส่ง', en: 'Please enter a delivery address' }, NO_PROVINCE: { lo: 'ກະລຸນາເລືອກແຂວງ', th: 'กรุณาเลือกแขวง', en: 'Please choose a province' }, NO_PHONE: { lo: 'ບັນຊີນີ້ບໍ່ມີເບີໂທ ກະລຸນາຕິດຕໍ່ຮ້ານ', th: 'บัญชีนี้ไม่มีเบอร์โทร กรุณาติดต่อร้าน', en: 'This account has no phone number. Please contact the shop' }
+};
+const tx = k => (TX[k] || {})[sdLang()] || (TX[k] || {}).lo || '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const baht = n => '฿' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const alt = n => currency === 'THB' ? '' : '≈ ' + fmt(Number(n));
+const okImg = u => typeof u === 'string' && /^https:\/\//.test(u);
+const user = (() => { try { const u = JSON.parse(sessionStorage.getItem('sd_user') || 'null'); return u && u.token ? u : null; } catch (_) { return null; } })();
+if (!user) location.replace('login.html');
+const CK = 'sd_dealer_cart', RK = 'sd_dealer_req';
+let S = { me: null, items: null, orders: null, tab: 'cat', q: '', cat: '', show: 40, err: '', msg: '', busy: false, expected: null, addr: '', note: '' };
+let cart = {}; try { cart = JSON.parse(sessionStorage.getItem(CK) || '{}') || {}; } catch (_) {}
+const saveCart = () => { try { sessionStorage.setItem(CK, JSON.stringify(cart)); sessionStorage.removeItem(RK); } catch (_) {} S.req = null; S.expected = null; };
+/* ລະຫັດຄຳສັ່ງຄືເກົ່າຈົນກວ່າກະຕ່າຈະປ່ຽນ ຫຼື ສັ່ງສຳເລັດ → ເນັດຫຼຸດແລ້ວກົດຊ້ຳ ບໍ່ເກີດບິນຊ້ຳ */
+function reqId() {
+  if (!S.req) { try { S.req = sessionStorage.getItem(RK); } catch (_) {} }
+  if (!S.req) { S.req = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); try { sessionStorage.setItem(RK, S.req); } catch (_) {} }
+  return S.req;
+}
+async function api(op, body) {
+  let r, j;
+  try { r = await fetch(DW_API + '?op=' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: user.token }, body)) }); j = await r.json(); }
+  catch (_) { throw { code: 'ERROR' }; }
+  if (r.status === 401) { sessionStorage.removeItem('sd_user'); sessionStorage.removeItem(CK); location.replace('login.html'); throw { code: 'SESSION_EXPIRED' }; }
+  if (!r.ok || !j.ok) throw { code: j.code || 'ERROR', detail: j.detail || '' };
+  return j;
+}
+async function load() {
+  S.err = ''; S.me = null; draw();
+  try {
+    S.me = await api('me');
+    if (S.me.open && S.me.status === 'approved') await loadCat();
+  } catch (e) { S.err = tx(e.code) || tx('ERROR'); }
+  draw();
+}
+async function loadCat() {
+  const c = await api('catalog'); S.items = c.items || []; S.me.minOrder = c.minOrder; S.me.paymentTerms = c.paymentTerms;
+  const known = new Set(S.items.map(i => i.sku)); let gone = false;
+  Object.keys(cart).forEach(k => { if (!known.has(k)) { delete cart[k]; gone = true; } });
+  if (gone) saveCart();
+}
+const lines = () => (S.items || []).filter(i => cart[i.sku] > 0);
+const total = () => S.expected != null ? S.expected : Math.round(lines().reduce((n, i) => n + i.price * cart[i.sku], 0) * 100) / 100;
+const box = (h, p, x) => '<div class="dw-box"><h2>' + esc(tx(h)) + '</h2><p>' + esc(tx(p)) + '</p>' + (x || '') + (S.err ? '<p class="dw-err" role="alert">' + esc(S.err) + '</p>' : '') + '</div>';
+function row(i) {
+  const n = cart[i.sku] || 0, nm = i.name + (i.label ? ' (' + i.label + ')' : '');
+  return '<div class="dw-row">' + (okImg(i.image) ? '<img loading="lazy" src="' + esc(sdImgUrl(i.image)) + '" alt="">' : '<div class="dw-ph"></div>') +
+    '<div><b>' + esc(nm) + '</b><small>' + esc(i.sku) + ' · ' + (i.stock > 0 ? esc(tx('left')) + ' ' + i.stock : esc(tx('out'))) + '</small>' +
+    '<div class="dw-p">' + baht(i.price) + (i.retail > i.price ? '<s aria-label="' + esc(tx('retail')) + '">' + baht(i.retail) + '</s>' : '') + '</div></div>' +
+    (i.stock > 0 || n ? '<div class="dw-q" data-sku="' + esc(i.sku) + '"><button type="button" data-d="-1" aria-label="-">−</button><input inputmode="numeric" value="' + n + '" aria-label="' + esc(nm) + '"><button type="button" data-d="1" aria-label="+">+</button></div>' : '') + '</div>';
+}
+function found() {
+  const q = S.q.trim().toLowerCase();
+  return S.items.filter(i => (!S.cat || i.cat === S.cat) && (!q || (i.name + ' ' + i.label + ' ' + i.sku + ' ' + i.code).toLowerCase().includes(q)));
+}
+const list = () => { const f = found(); return f.length ? f.slice(0, S.show).map(row).join('') + (f.length > S.show ? '<p style="padding:18px 0"><button class="btn btn-line" type="button" data-more="1">' + esc(tx('more')) + '</button></p>' : '') : '<div class="dw-empty">' + esc(tx('none')) + '</div>'; };
+const stick = () => lines().length ? '<button type="button" class="dw-stick" data-tab="cart"><span>' + esc(tx('tCart')) + ' (' + lines().length + ')</span><span>' + baht(total()) + '</span></button>' : '';
+function view() {
+  if (S.tab === 'cat') {
+    const cats = [...new Set(S.items.map(i => i.cat))];
+    return '<div class="dw-bar"><input id="dwQ" type="search" value="' + esc(S.q) + '" placeholder="' + esc(tx('find')) + '" aria-label="' + esc(tx('find')) + '"><select id="dwC" aria-label="' + esc(tx('all')) + '"><option value="">' + esc(tx('all')) + '</option>' +
+      cats.map(c => '<option value="' + esc(c) + '"' + (c === S.cat ? ' selected' : '') + '>' + esc(tx(c) || c) + '</option>').join('') + '</select></div><div id="dwL">' + list() + '</div><div id="dwS">' + stick() + '</div>';
+  }
+  if (S.tab === 'cart') {
+    if (S.msg) return '<div class="dw-box"><h2>' + esc(tx('done')) + '</h2><p><b>' + esc(S.msg) + '</b></p><p>' + esc(tx('after')) + '</p><button class="btn btn-black" type="button" data-tab="ord">' + esc(tx('tOrd')) + '</button></div>';
+    const L = lines(); if (!L.length) return (S.err ? '<p class="dw-err" role="alert">' + esc(S.err) + '</p>' : '') + '<div class="dw-empty">' + esc(tx('cartNone')) + '</div>';
+    const t = total(), low = t < Number(S.me.minOrder || 0);
+    return L.map(row).join('') + '<form class="dw-form" id="dwF"><label>' + esc(tx('addr')) + '<textarea name="address" maxlength="300" required>' + esc(S.addr) + '</textarea></label><label>' + esc(tx('note')) + '<input name="note" maxlength="300" value="' + esc(S.note) + '"></label>' +
+      '<div class="dw-sum"><span>' + esc(tx('total')) + '</span><span>' + baht(t) + '<small>' + esc(alt(t)) + '</small></span></div>' +
+      (low ? '<p class="dw-err">' + esc(tx('MIN_ORDER')) + ' ' + baht(S.me.minOrder) + '</p>' : '') + (S.err ? '<p class="dw-err" role="alert">' + esc(S.err) + '</p>' : '') +
+      '<p style="font-size:14px">' + esc(tx('after')) + '</p><button class="btn btn-black"' + (low || S.busy ? ' disabled' : '') + '>' + esc(tx(S.busy ? 'sending' : 'send')) + '</button></form>';
+  }
+  if (!S.orders) return '<div class="dw-empty">' + esc(S.err || tx('loading')) + '</div>';
+  return S.orders.length ? S.orders.map(o => '<article class="dw-ord"><header><div><b>' + esc(o.bill) + '</b><span class="dw-st">' + esc(tx(o.status)) + '</span><br><small>' + new Date(o.date).toLocaleDateString('en-GB') + '</small></div><div class="dw-p">' + baht(o.total) + '</div></header>' +
+    '<ul>' + o.items.map(i => '<li>' + esc(i.name) + ' × ' + Number(i.qty) + ' · ' + baht(i.price) + '</li>').join('') + '</ul>' + (o.status === 'cancelled' ? '' : '<p style="margin-top:8px"><b>' + (o.due > 0.01 ? esc(tx('due')) + ' ' + baht(o.due) : esc(tx('paid'))) + '</b></p>') + '</article>').join('') : '<div class="dw-empty">' + esc(tx('ordNone')) + '</div>';
+}
+function draw() {
+  $('dwBack').textContent = tx('back'); $('dwH1').textContent = tx('h1'); document.title = tx('h1') + ' — Sevenday Bike';
+  const M = $('dw'), m = S.me;
+  if (!m) { M.innerHTML = '<div class="dw-empty">' + (S.err ? '<p class="dw-err" role="alert">' + esc(S.err) + '</p><br><button class="btn btn-black" type="button" data-retry="1">' + esc(tx('retry')) + '</button>' : esc(tx('loading'))) + '</div>'; return; }
+  if (m.status === 'suspended') { M.innerHTML = box('susH', 'susP'); return; }
+  if (!m.open) { M.innerHTML = box('closedH', 'closedP'); return; }
+  if (m.status === 'pending') { M.innerHTML = box('penH', 'penP'); return; }
+  if (m.status !== 'approved') {
+    M.innerHTML = box('reqH', 'reqP', '<form id="dwR" style="display:flex;flex-direction:column;gap:14px"><label>' + esc(tx('prov')) + '<select name="province" required><option value="">' + esc(tx('pick')) + '</option>' + PROV.map(p => '<option>' + p + '</option>').join('') + '</select></label><button class="btn btn-black"' + (S.busy ? ' disabled' : '') + '>' + esc(tx('reqB')) + '</button></form>'); return;
+  }
+  if (!S.items) { M.innerHTML = '<div class="dw-empty"><p class="dw-err" role="alert">' + esc(S.err) + '</p><br><button class="btn btn-black" type="button" data-retry="1">' + esc(tx('retry')) + '</button></div>'; return; }
+  M.innerHTML = '<div class="dw-info">' + esc(tx('min')) + ' <b>' + baht(m.minOrder) + '</b> · ' + esc(tx(m.paymentTerms)) + '</div><div class="dw-tabs" role="tablist">' +
+    [['cat', 'tCat'], ['cart', 'tCart'], ['ord', 'tOrd']].map(x => '<button type="button" role="tab" aria-selected="' + (S.tab === x[0]) + '" class="' + (S.tab === x[0] ? 'on' : '') + '" data-tab="' + x[0] + '">' + esc(tx(x[1])) + (x[0] === 'cart' && lines().length ? ' (' + lines().length + ')' : '') + '</button>').join('') + '</div>' + view();
+}
+function setQty(sku, n) {
+  const i = S.items.find(x => x.sku === sku); if (!i) return;
+  n = Math.max(0, Math.min(i.stock, Math.floor(Number(n)) || 0));
+  if (n) cart[sku] = n; else delete cart[sku];
+  S.err = ''; saveCart();
+  if (S.tab === 'cat') { document.querySelectorAll('.dw-q').forEach(q => { if (q.dataset.sku === sku) q.querySelector('input').value = n; }); $('dwS').innerHTML = stick(); const b = document.querySelector('.dw-tabs [data-tab=cart]'); b.textContent = tx('tCart') + (lines().length ? ' (' + lines().length + ')' : ''); }
+  else draw();
+}
+async function openTab(t) {
+  if (t !== 'cart') S.msg = '';
+  S.tab = t; S.err = ''; draw(); window.scrollTo(0, 0);
+  if (t === 'ord') { S.orders = null; draw(); try { S.orders = (await api('orders')).orders || []; } catch (e) { S.err = tx(e.code) || tx('ERROR'); } if (S.tab === 'ord') draw(); }
+}
+async function send() {
+  if (S.busy) return; S.busy = true; S.err = ''; draw();
+  try {
+    const r = await api('order', { request: reqId(), items: lines().map(i => ({ sku: i.sku, qty: cart[i.sku] })), expected: total(), address: S.addr, note: S.note });
+    cart = {}; saveCart(); S.note = ''; S.msg = r.bill + ' · ' + baht(r.total);
+    try { await loadCat(); } catch (_) {}
+  } catch (e) {
+    if (['PRICE_CHANGED', 'ITEM_GONE', 'OUT_OF_STOCK'].includes(e.code)) { try { await loadCat(); } catch (_) {} }
+    if (e.code === 'PRICE_CHANGED' && Number(e.detail) > 0) S.expected = Number(e.detail);
+    if (e.code === 'NOT_DEALER' || e.code === 'WHOLESALE_OFF') { S.busy = false; S.items = null; load(); return; }
+    const d = e.code === 'MIN_ORDER' ? ' ' + baht(e.detail) : e.code === 'OUT_OF_STOCK' ? ' (' + e.detail.split(':').slice(1).join(':') + ' · ' + tx('left') + ' ' + e.detail.split(':')[0] + ')' : '';
+    S.err = (tx(e.code) || tx('ERROR')) + d;
+  }
+  S.busy = false; draw();
+}
+$('dw').addEventListener('click', e => {
+  const d = e.target.closest('[data-d]'); if (d) { const q = d.closest('.dw-q'); setQty(q.dataset.sku, (cart[q.dataset.sku] || 0) + Number(d.dataset.d)); return; }
+  const t = e.target.closest('[data-tab]'); if (t) { openTab(t.dataset.tab); return; }
+  if (e.target.closest('[data-more]')) { S.show += 40; $('dwL').innerHTML = list(); return; }
+  if (e.target.closest('[data-retry]')) load();
+});
+$('dw').addEventListener('input', e => {
+  if (e.target.id === 'dwQ') { S.q = e.target.value; S.show = 40; $('dwL').innerHTML = list(); }
+  if (e.target.name === 'address') S.addr = e.target.value; if (e.target.name === 'note') S.note = e.target.value;
+});
+$('dw').addEventListener('change', e => {
+  if (e.target.id === 'dwC') { S.cat = e.target.value; S.show = 40; $('dwL').innerHTML = list(); }
+  const q = e.target.closest('.dw-q'); if (q) setQty(q.dataset.sku, e.target.value);
+});
+$('dw').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (e.target.id === 'dwF') { send(); return; }
+  if (S.busy) return; const province = e.target.province.value; S.busy = true; S.err = '';
+  try { const r = await api('request', { province }); S.me.status = r.status; } catch (x) { S.err = tx(x.code) || tx('ERROR'); }
+  S.busy = false; draw();
+});
+document.addEventListener('langchange', draw); document.addEventListener('currencychange', draw);
+if (user) load();
+</script>
+</body>
+</html>
