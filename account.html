@@ -393,6 +393,7 @@ main.wrap{padding-top:8px}
 <section class="phero"><div class="wrap phero-in"><div><nav class="crumbs-h"><a href="index.html">ໜ້າຫຼັກ</a> / ບັນຊີຂອງຂ້ອຍ</nav><h1 id="uName">...</h1><p id="uMeta"></p><div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><div style="background:#fff;color:#000;padding:12px 18px"><b id="uPts" style="font-size:26px;font-weight:900;display:block;line-height:1">0</b><span style="font-size:13px">ແຕ້ມສະສົມ</span></div><button class="btn btn-line" onclick="logout()" style="height:auto">ອອກຈາກລະບົບ</button></div></div><svg class="phero-art" viewBox="0 0 120 70" aria-hidden="true" style="color:#fff"><use href="#i-bike"/></svg></div></section>
 <main class="wrap">
   <a id="giftBtn" href="gift.html" style="display:none;align-items:center;gap:16px;margin:24px 0 0;padding:14px 18px;min-height:72px;background:#000;color:#fff;border-radius:12px;text-decoration:none;font-weight:700;font-size:17px;line-height:1.5"><img src="assets/gift-logo.webp" alt="" width="80" height="48" style="flex:none"><span id="giftTxt" style="flex:1"></span><span aria-hidden="true" style="font-size:24px">›</span></a>
+  <a id="dealerBtn" href="dealer.html" class="btn btn-line" style="display:none;margin:24px 0 0" translate="no"></a>
   <div class="tabs" role="tablist">
     <button class="on" data-t="orders">ປະຫວັດການສັ່ງຊື້</button><button data-t="repairs">ປະຫວັດການສ້ອມ</button><button data-t="points">ແຕ້ມສະສົມ</button><button data-t="consign" id="tabConsign" hidden></button><button data-t="corders" id="tabCOrders" hidden></button><button data-t="creq" id="tabCReq" hidden></button><button data-t="msg" id="tabMsg" hidden></button>
   </div>
@@ -794,6 +795,17 @@ async function loadGift(){
   }catch(_){}
 }
 loadGift();
+/* ── ຂາຍສົ່ງ (POS 175): ສະແດງປຸ່ມສະເພາະຕອນຮ້ານເປີດຂາຍສົ່ງ ── */
+async function loadDealer(){
+  if(!user||!user.token) return;
+  try{
+    const r=await fetch('https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/dealer-web?op=me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:user.token})});
+    const j=await r.json(); if(!r.ok||!j.ok||!j.open) return;
+    const T={approved:{lo:'ສັ່ງຊື້ລາຄາສົ່ງ',th:'สั่งซื้อราคาส่ง',en:'Order at wholesale prices'},none:{lo:'ຂໍເປັນຕົວແທນ',th:'ขอเป็นตัวแทน',en:'Apply to be a dealer'}}, L=T[j.status]||{lo:'ສະຖານະຕົວແທນ',th:'สถานะตัวแทน',en:'Dealer status'};
+    const b=$('dealerBtn'), set=()=>{ b.textContent=L[sdLang()]||L.lo; }; set(); b.style.display='inline-flex'; document.addEventListener('langchange',set);
+  }catch(_){}
+}
+loadDealer();
 function logout(){ sessionStorage.removeItem('sd_user'); location.href='login.html'; }
 async function load(){
   try{ const d=await apiPost('getCustomerOrders',{token:user.token}); data={orders:d.orders||[],repairs:d.repairs||[],points:d.points??user.points}; }
