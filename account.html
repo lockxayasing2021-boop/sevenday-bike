@@ -393,6 +393,7 @@ main.wrap{padding-top:8px}
 <section class="phero"><div class="wrap phero-in"><div><nav class="crumbs-h"><a href="index.html">ໜ້າຫຼັກ</a> / ບັນຊີຂອງຂ້ອຍ</nav><h1 id="uName">...</h1><p id="uMeta"></p><div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><div style="background:#fff;color:#000;padding:12px 18px"><b id="uPts" style="font-size:26px;font-weight:900;display:block;line-height:1">0</b><span style="font-size:13px">ແຕ້ມສະສົມ</span></div><button class="btn btn-line" onclick="logout()" style="height:auto">ອອກຈາກລະບົບ</button></div></div><svg class="phero-art" viewBox="0 0 120 70" aria-hidden="true" style="color:#fff"><use href="#i-bike"/></svg></div></section>
 <main class="wrap">
   <a id="giftBtn" href="gift.html" style="display:none;align-items:center;gap:16px;margin:24px 0 0;padding:14px 18px;min-height:72px;background:#000;color:#fff;border-radius:12px;text-decoration:none;font-weight:700;font-size:17px;line-height:1.5"><img src="assets/gift-logo.webp" alt="" width="80" height="48" style="flex:none"><span id="giftTxt" style="flex:1"></span><span aria-hidden="true" style="font-size:24px">›</span></a>
+  <a id="creatorBtn" href="creator.html" class="btn btn-line" style="display:none;margin:24px 8px 0 0" translate="no"></a>
   <a id="dealerBtn" href="dealer.html" class="btn btn-line" style="display:none;margin:24px 0 0" translate="no"></a>
   <div class="tabs" role="tablist">
     <button class="on" data-t="orders">ປະຫວັດການສັ່ງຊື້</button><button data-t="repairs">ປະຫວັດການສ້ອມ</button><button data-t="points">ແຕ້ມສະສົມ</button><button data-t="consign" id="tabConsign" hidden></button><button data-t="corders" id="tabCOrders" hidden></button><button data-t="creq" id="tabCReq" hidden></button><button data-t="msg" id="tabMsg" hidden></button>
@@ -444,9 +445,9 @@ function render(){
   if(tab==='corders'){ renderCOrders(); return; }
   if(tab==='creq'){ renderCReq(); return; }
   if(tab==='msg'){ renderMsg(); return; }
-  if(tab==='orders') L.innerHTML = data.orders.length ? data.orders.slice().reverse().map(o=>`<div class="order"><div><b>${o.bill_id}</b>${o.status?`<span class="st ${o.status==='ສຳເລັດ'?'done':''}">${o.status}</span>`:''}<div class="meta">${d8(o.date)} · ${o.payment||''}</div></div><div class="amt">${fmt(o.total)}</div><div class="items">${(o.items||[]).map(i=>`${i.name} ×${i.qty}`).join(', ')}</div></div>`).join('')
+  if(tab==='orders') L.innerHTML = data.orders.length ? data.orders.slice().reverse().map(o=>`<div class="order"><div><b>${cesc(o.bill_id)}</b>${o.status?`<span class="st ${o.status==='ສຳເລັດ'?'done':''}">${cesc(o.status)}</span>`:''}<div class="meta">${d8(o.date)} · ${cesc(o.payment||'')}</div></div><div class="amt">${fmt(o.total)}</div><div class="items">${(o.items||[]).map(i=>`${cesc(i.name)} ×${Number(i.qty)||0}`).join(', ')}</div></div>`).join('')
     : `<div class="empty"><b>ຍັງບໍ່ມີການສັ່ງຊື້</b><p>ຄຳສັ່ງຊື້ຈາກເວັບ ແລະ ທີ່ຮ້ານ ຈະສະແດງຢູ່ບ່ອນນີ້</p><a class="btn btn-black" href="catalogue.html">ເລືອກຊື້ສິນຄ້າ</a></div>`;
-  if(tab==='repairs') L.innerHTML = data.repairs.length ? data.repairs.slice().reverse().map(r=>`<div class="order"><div><b>${r.bike||'ລົດຖີບ'}</b><span class="st ${/ສຳເລັດ|สำเร็จ|รับรถ|done|complete/i.test(r.status)?'done':''}">${r.status||'-'}</span><div class="meta">${r.job_id} · ${d8(r.date)}</div></div><div class="amt">${r.total?fmt(r.total):''}</div><div class="items">${r.symptoms||''}</div></div>`).join('')
+  if(tab==='repairs') L.innerHTML = data.repairs.length ? data.repairs.slice().reverse().map(r=>`<div class="order"><div><b>${cesc(r.bike||'ລົດຖີບ')}</b><span class="st ${/ສຳເລັດ|สำเร็จ|รับรถ|done|complete/i.test(r.status)?'done':''}">${cesc(r.status||'-')}</span><div class="meta">${cesc(r.job_id)} · ${d8(r.date)}</div></div><div class="amt">${r.total?fmt(r.total):''}</div><div class="items">${cesc(r.symptoms||'')}</div></div>`).join('')
     : `<div class="empty"><b>ຍັງບໍ່ມີປະຫວັດການສ້ອມ</b><p>ຈອງຄິວອອນລາຍ ແລ້ວຕິດຕາມສະຖານະໄດ້ບ່ອນນີ້</p><a class="btn btn-black" href="service.html#book">ຈອງຄິວ Workshop</a></div>`;
   if(tab==='points') L.innerHTML = `<div class="ptsbox"><div><b>${Number(data.points||0).toLocaleString()} ແຕ້ມ</b><small>ແຕ້ມທີ່ມີຕອນນີ້</small></div><div><b>฿1 = 1 ແຕ້ມ</b><small>ໄດ້ທຸກການຊື້ ແລະ ການສ້ອມ</small></div><div><b>ແລກສ່ວນຫຼຸດທີ່ຮ້ານ</b><small>ແຈ້ງພະນັກງານຕອນຊຳລະເງິນ</small></div></div>`;
 }
@@ -806,10 +807,21 @@ async function loadDealer(){
   }catch(_){}
 }
 loadDealer();
+/* ── ສ້າງລາຍໄດ້ກັບ Sevenday (POS 178): ສະແດງປຸ່ມສະເພາະຕອນເປີດຮັບສະໝັກ ຫຼື ເປັນ Creator ແລ້ວ ── */
+async function loadCreator(){
+  if(!user||!user.token) return;
+  try{
+    const r=await fetch(SD_CR_API+'?op=me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:user.token})});
+    const j=await r.json(); if(!r.ok||!j.ok||(!j.open&&!j.code)) return;
+    const L=j.code?{lo:'ລາຍໄດ້ Creator ຂອງຂ້ອຍ',th:'รายได้ Creator ของฉัน',en:'My creator earnings'}:{lo:'ສ້າງລາຍໄດ້ກັບ Sevenday',th:'สร้างรายได้กับ Sevenday',en:'Earn with Sevenday'};
+    const b=$('creatorBtn'), set=()=>{ b.textContent=L[sdLang()]||L.lo; }; set(); b.style.display='inline-flex'; document.addEventListener('langchange',set);
+  }catch(_){}
+}
+loadCreator();
 function logout(){ sessionStorage.removeItem('sd_user'); location.href='login.html'; }
 async function load(){
   try{ const d=await apiPost('getCustomerOrders',{token:user.token}); data={orders:d.orders||[],repairs:d.repairs||[],points:d.points??user.points}; }
-  catch(e){ if(/SESSION_EXPIRED/.test(e.message)||!user.token){ sessionStorage.removeItem('sd_user'); location.replace('login.html'); return; } $('list').innerHTML=`<div class="empty"><b>ໂຫຼດຂໍ້ມູນບໍ່ໄດ້</b><p>${e.message}</p><button class="btn btn-black" onclick="load()">ລອງອີກຄັ້ງ</button></div>`; return; }
+  catch(e){ if(/SESSION_EXPIRED/.test(e.message)||!user.token){ sessionStorage.removeItem('sd_user'); location.replace('login.html'); return; } $('list').innerHTML=`<div class="empty"><b>ໂຫຼດຂໍ້ມູນບໍ່ໄດ້</b><p>${cesc(e.message)}</p><button class="btn btn-black" onclick="load()">ລອງອີກຄັ້ງ</button></div>`; return; }
   render();
 }
 document.addEventListener('currencychange',()=>{ if(tab==='consign') renderConsign(); else if(tab==='corders') renderCOrders(); else if(tab==='creq'&&!crBusy) renderCReq(); else render(); });

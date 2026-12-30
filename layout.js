@@ -626,3 +626,30 @@ function setLang(l) {
 }
 sdI18n.start();
 
+/* ── ລິ້ງແນະນຳຂອງ Creator (POS 178): ?ref=CODE ──
+   • ຈື່ໄວ້ໃນການເຂົ້າເວັບຄັ້ງນີ້ · ຖ້າລູກຄ້າຍອມຮັບຄຸກກີ້ການຕະຫຼາດ ຈຶ່ງຈື່ຂ້າມມື້ (ອາຍຸລິ້ງກຳນົດຢູ່ຖານຂໍ້ມູນ)
+   • ກົດລິ້ງຫຼ້າສຸດຊະນະ · ຜູກກັບຄຳສັ່ງຊື້ຫຼັງບິນບັນທຶກແລ້ວ — ຜິດພາດບໍ່ມີຜົນກັບການສັ່ງຊື້ */
+const SD_CR_API = 'https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/creator-web';
+const sdCreator = (() => {
+  const K = 'sd_ref', P = 'sd_ref_wait';
+  const rd = (s, k) => { try { return JSON.parse(s.getItem(k) || 'null'); } catch (_) { return null; } };
+  const wr = (s, k, v) => { try { v ? s.setItem(k, JSON.stringify(v)) : s.removeItem(k); } catch (_) {} };
+  const post = (op, body) => fetch(SD_CR_API + '?op=' + op, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => { if (!r.ok && r.status !== 400) throw new Error(r.status); return r.json(); });
+  const mkt = () => { const c = rd(localStorage, 'sd_consent'); return !!(c && c.m); };
+  const get = () => rd(sessionStorage, K) || (mkt() ? rd(localStorage, K) : null);
+  const flush = () => { const w = rd(localStorage, P); if (!w) return; if (Date.now() - w.at > 864e5) { wr(localStorage, P, null); return; }
+    return post('attach', { request: w.request, code: w.code, seen: w.seen }).then(() => wr(localStorage, P, null)).catch(() => {}); };
+  function attach(request) { const r = get(); if (!r) return; wr(localStorage, P, { request, code: r.c, seen: r.t, at: Date.now() }); return flush(); }
+  document.addEventListener('sdconsent', e => { const r = rd(sessionStorage, K); if (e.detail && e.detail.marketing) { if (r) wr(localStorage, K, r); } else wr(localStorage, K, null); });
+  try {
+    const q = new URLSearchParams(location.search), c = (q.get('ref') || '').toUpperCase();
+    if (/^[A-Z2-9]{6}$/.test(c)) {
+      const seen = 'sd_rc_' + c + '_' + (q.get('sku') || '');
+      if (!rd(sessionStorage, seen)) post('click', { code: c, sku: (q.get('sku') || '').slice(0, 80) }).then(j => {
+        if (!j.valid) return; const v = { c, t: Date.now() }; wr(sessionStorage, seen, 1); wr(sessionStorage, K, v); if (mkt()) wr(localStorage, K, v);
+      }).catch(() => {});
+    }
+  } catch (_) {}
+  flush();
+  return { attach };
+})();

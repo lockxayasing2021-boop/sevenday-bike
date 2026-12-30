@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+<script src="sd-api.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-title" content="Sevenday">
+<title>ສ້າງລາຍໄດ້ກັບ Sevenday — Sevenday Bike</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Noto+Sans+Lao:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --black:#000;--ink:#1C1C1C;--grey-900:#2B2B2B;--grey-600:#6E6E6E;--grey-300:#D4D4D4;
+  --grey-100:#F3F3F3;--white:#FFF;
+  --font:'Archivo','Noto Sans Lao',system-ui,sans-serif;
+  --wrap:1320px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);color:var(--ink);background:var(--white);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+:focus-visible{outline:2px solid var(--black);outline-offset:2px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 28px;border-radius:999px;font-weight:700;font-size:15px;transition:background .2s,color .2s}
+.btn-black{background:var(--black);color:var(--white)}
+.btn-black:hover{background:var(--grey-900)}
+.btn-line{border:2px solid var(--black)}
+.btn-line:hover{background:var(--black);color:var(--white)}
+
+/* ── ສ່ວນຫົວ/ທ້າຍໜ້າ (layout.js) — ຊຸດດຽວກັບໜ້າອື່ນ (contact.html) ── */
+/* ── Announcement ── */
+.announce{background:var(--black);color:var(--white);font-size:13px;text-align:center;padding:8px 20px}
+.announce a{text-decoration:underline;text-underline-offset:3px}
+
+/* ── Header ── */
+.header{background:var(--white);border-bottom:1px solid var(--grey-300);position:sticky;top:0;z-index:50}
+.header-row{display:flex;align-items:center;gap:24px;height:76px}
+.menu-btn{display:none;width:40px;height:40px;align-items:center;justify-content:center}
+.logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.logo-mark{width:42px;height:42px;background:var(--black);color:var(--white);display:grid;place-items:center;font-weight:900;font-size:20px;letter-spacing:-1px}
+.logo-text{font-weight:900;font-size:22px;letter-spacing:-.5px;line-height:1}
+.logo-text small{display:block;font-size:11px;font-weight:500;color:var(--grey-600);letter-spacing:0;margin-top:3px}
+.search{flex:1;display:flex;max-width:640px;border:2px solid var(--black);border-radius:999px;overflow:hidden;height:46px}
+.search input{flex:1;border:none;padding:0 20px;font:inherit;font-size:15px;outline:none;min-width:0}
+.search button{width:56px;background:var(--black);color:var(--white);display:grid;place-items:center}
+.hdr-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.hdr-link{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;position:relative}
+.hdr-link:hover{background:var(--grey-100)}
+.hdr-link svg{width:24px;height:24px}
+.cart-count{position:absolute;top:0;right:4px;background:var(--black);color:var(--white);font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.cur-toggle{display:flex;border:1px solid var(--grey-300);border-radius:999px;overflow:hidden;font-size:12px;font-weight:700;margin-right:6px}
+.cur-toggle button{padding:6px 10px}
+.cur-toggle button.on{background:var(--black);color:var(--white)}
+
+/* ── Mega nav ── */
+.nav{background:var(--black);color:var(--white);position:relative}
+.nav-list{display:flex;list-style:none;height:50px}
+.nav-item{position:static}
+.nav-item>a{display:flex;align-items:center;height:100%;padding:0 16px;font-weight:700;font-size:14px;white-space:nowrap}
+.nav-item>a:hover,.nav-item:focus-within>a{background:var(--grey-900)}
+.nav-item.sale>a{background:var(--white);color:var(--black);margin-left:auto}
+.nav-list .push{margin-left:auto}
+.mega{position:absolute;left:0;right:0;top:100%;background:var(--white);color:var(--ink);border-bottom:1px solid var(--grey-300);box-shadow:0 18px 30px -18px rgba(0,0,0,.35);display:none}
+.nav-item:hover .mega,.nav-item:focus-within .mega{display:block}
+.mega-inner{display:grid;grid-template-columns:repeat(4,1fr) 1.3fr;gap:32px;padding:28px 20px 36px}
+.mega h4{font-size:15px;font-weight:800;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid var(--black)}
+.mega ul{list-style:none}
+.mega li a{display:block;padding:5px 0;font-size:14px;color:var(--grey-900)}
+.mega li a:hover{text-decoration:underline}
+.mega-feature{background:var(--black);color:var(--white);padding:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:200px}
+.mega-feature b{font-size:22px;font-weight:900;line-height:1.15;margin-bottom:12px}
+.mega-feature span{font-size:13px;text-decoration:underline}
+
+/* ── Collect strip ── */
+.collect{background:var(--grey-100);font-size:13px}
+.collect .wrap{display:flex;align-items:center;gap:10px;height:42px}
+.collect strong{font-weight:700}
+.collect a{margin-left:auto;text-decoration:underline;font-weight:600}
+
+/* ── Sections ── */
+.section{padding:56px 0 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.sec-head h2{font-size:clamp(24px,2.6vw,32px);font-weight:900;letter-spacing:-.6px;line-height:1.1}
+.sec-head a{font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+
+/* Categories */
+.cats{display:grid;grid-template-columns:repeat(9,1fr);gap:16px}
+.cat{text-align:center}
+.cat-circle{aspect-ratio:1;border-radius:50%;background:var(--grey-100);display:grid;place-items:center;margin-bottom:10px;transition:background .2s}
+.cat:hover .cat-circle{background:var(--grey-300)}
+.cat-circle svg{width:56%;height:auto}
+.cat span{font-weight:700;font-size:14px;line-height:1.25;display:block}
+
+/* Promo tiles */
+.promo-sm{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{position:relative;aspect-ratio:4/3;padding:22px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.tile b{font-size:22px;font-weight:900;line-height:1.1;letter-spacing:-.4px;position:relative;z-index:1}
+.tile span{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;position:relative;z-index:1}
+.tile .big{font-size:44px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+.tile svg.bg{position:absolute;right:-10%;bottom:-12%;width:70%;opacity:.18}
+.t-black{background:var(--black);color:var(--white)}
+.t-grey{background:var(--grey-100)}
+.t-line{border:2px solid var(--black)}
+.t-mid{background:#3A3A3A;color:var(--white)}
+.promo-lg{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.promo-lg .tile{aspect-ratio:16/8;padding:32px}
+.promo-lg .tile b{font-size:clamp(24px,2.8vw,36px)}
+
+/* Product rail */
+.rail-wrap{position:relative}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 64px)/5);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}
+.rail::-webkit-scrollbar{display:none}
+.rail-btn{position:absolute;top:34%;width:42px;height:42px;border-radius:50%;background:var(--white);border:1px solid var(--grey-300);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.12);z-index:2}
+.rail-btn.prev{left:-14px}.rail-btn.next{right:-14px}
+.card{scroll-snap-align:start;display:flex;flex-direction:column;position:relative}
+.card-img{aspect-ratio:1;background:var(--grey-100);display:grid;place-items:center;margin-bottom:12px;position:relative;overflow:hidden}
+.card-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .3s}
+.card:hover .card-img img{transform:scale(1.04)}
+.card-img svg{width:70%;color:var(--grey-600)}
+.badges{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;z-index:1}
+.badge{font-size:12px;font-weight:800;padding:4px 8px;line-height:1.2}
+.b-off{background:var(--black);color:var(--white)}
+.b-low{background:var(--white);color:var(--black);border:1px solid var(--black)}
+.b-new{background:var(--grey-300);color:var(--black)}
+.b-out{background:var(--grey-600);color:var(--white)}
+.card-brand{font-size:13px;color:var(--grey-600);font-weight:600}
+.card-name{font-weight:700;font-size:15px;line-height:1.3;margin:2px 0 8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
+.card-name:hover{text-decoration:underline}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price .now{font-size:18px;font-weight:900}
+.price .was{font-size:13px;color:var(--grey-600);text-decoration:line-through}
+.card.on-sale .price .now{background:var(--black);color:var(--white);padding:0 6px}
+.sizes{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.sizes span{font-size:11px;font-weight:700;border:1px solid var(--grey-300);padding:3px 7px}
+.add-btn{margin-top:12px;height:40px;border:2px solid var(--black);border-radius:999px;font-weight:700;font-size:14px;transition:background .2s,color .2s}
+.add-btn:hover{background:var(--black);color:var(--white)}
+.add-btn:disabled{border-color:var(--grey-300);color:var(--grey-600);cursor:not-allowed;background:none}
+.skeleton .card-img{animation:pulse 1.2s infinite}
+.skeleton .card-name,.skeleton .price{background:var(--grey-100);color:transparent;min-height:16px}
+@keyframes pulse{50%{opacity:.5}}
+
+/* Brands */
+.brands{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--grey-300);border-left:1px solid var(--grey-300)}
+.brands a{height:96px;display:grid;place-items:center;border-right:1px solid var(--grey-300);border-bottom:1px solid var(--grey-300);font-weight:900;font-size:20px;letter-spacing:-.5px;color:var(--grey-600);transition:color .2s,background .2s}
+.brands a:hover{color:var(--black);background:var(--grey-100)}
+
+/* Workshop band */
+.workshop{background:var(--black);color:var(--white);margin-top:56px}
+.workshop .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;padding-top:56px;padding-bottom:56px;align-items:center}
+.workshop h2{font-size:clamp(28px,3.4vw,44px);font-weight:900;letter-spacing:-1px;line-height:1.05;margin-bottom:14px}
+.workshop p{opacity:.8;max-width:480px;margin-bottom:24px}
+.pkgs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--grey-900);border:1px solid var(--grey-900)}
+.pkg{background:var(--black);padding:22px 18px}
+.pkg b{display:block;font-size:17px;font-weight:800;margin-bottom:4px}
+.pkg .p{font-size:22px;font-weight:900;margin:8px 0}
+.pkg small{display:block;font-size:12px;opacity:.65;line-height:1.45}
+
+/* USP */
+.usp{border-top:1px solid var(--grey-300);border-bottom:1px solid var(--grey-300);margin-top:56px}
+.usp .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.usp a{display:flex;gap:14px;align-items:center;padding:26px 16px}
+.usp a+a{border-left:1px solid var(--grey-300)}
+.usp svg{width:34px;height:34px;flex-shrink:0}
+.usp b{display:block;font-size:15px;font-weight:800}
+.usp small{color:var(--grey-600);font-size:13px}
+
+/* SEO / FAQ */
+.about-shop{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+.about-shop p{color:var(--grey-900);margin-bottom:12px;max-width:62ch}
+.faq details{border-bottom:1px solid var(--grey-300)}
+.faq summary{font-weight:700;padding:16px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:'+';font-size:22px;line-height:1}
+.faq details[open] summary::after{content:'–'}
+.faq details p{padding-bottom:16px;color:var(--grey-900)}
+
+/* Newsletter */
+.news{background:var(--grey-100);margin-top:56px}
+.news .wrap{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-top:36px;padding-bottom:36px;flex-wrap:wrap}
+.news h3{font-size:24px;font-weight:900;letter-spacing:-.4px}
+.news small{color:var(--grey-600)}
+.news form{display:flex;flex:1;max-width:520px;min-width:260px}
+.news input{flex:1;height:50px;border:2px solid var(--black);border-right:none;padding:0 18px;font:inherit;min-width:0}
+.news button{height:50px;padding:0 26px;background:var(--black);color:var(--white);font-weight:700}
+
+/* Footer */
+.footer{background:var(--black);color:#BDBDBD;font-size:14px}
+.foot-grid{display:grid;grid-template-columns:1.4fr repeat(5,1fr);gap:32px;padding:56px 0 40px}
+.footer h4{color:var(--white);font-size:15px;font-weight:800;margin-bottom:14px}
+.footer ul{list-style:none}
+.footer li{margin-bottom:9px}
+.footer a:hover{color:var(--white);text-decoration:underline}
+.foot-brand p{margin:14px 0;max-width:300px;line-height:1.6}
+.foot-brand .logo-mark{background:var(--white);color:var(--black)}
+.foot-brand .logo-text{color:var(--white)}
+.social{display:flex;gap:10px}
+.social a{width:38px;height:38px;border:1px solid #444;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--white)}
+.foot-bottom{border-top:1px solid #333;padding:22px 0;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px}
+.pay{display:flex;gap:8px;flex-wrap:wrap}
+.pay span{border:1px solid #444;padding:4px 10px;font-weight:700;font-size:12px;color:var(--white)}
+
+/* Drawer (mobile) */
+.drawer{position:fixed;inset:0;z-index:100;display:none}
+.drawer.open{display:block}
+.drawer-bg{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.drawer-panel{position:absolute;top:0;left:0;bottom:0;width:min(360px,88vw);background:var(--white);overflow-y:auto;padding-bottom:40px}
+.drawer-top{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--black);color:var(--white);font-weight:800}
+.drawer details{border-bottom:1px solid var(--grey-300)}
+.drawer summary,.drawer .d-link{display:flex;justify-content:space-between;padding:16px 20px;font-weight:700;list-style:none;cursor:pointer}
+.drawer summary::after{content:'+'}
+.drawer details[open] summary::after{content:'–'}
+.drawer details ul{list-style:none;padding:0 20px 12px 32px}
+.drawer details li a{display:block;padding:7px 0;color:var(--grey-900)}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,120px);background:var(--black);color:var(--white);padding:14px 22px;font-weight:600;z-index:200;transition:transform .3s,visibility .3s;display:flex;gap:14px;align-items:center;visibility:hidden}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast a{text-decoration:underline}
+
+/* ── Responsive ── */
+@media (max-width:1100px){
+  .rail{grid-auto-columns:calc((100% - 48px)/4)}
+  .cats{grid-template-columns:repeat(9,120px);overflow-x:auto;scrollbar-width:none}
+  .mega-inner{grid-template-columns:repeat(3,1fr)}
+  .mega-feature{display:none}
+  .foot-grid{grid-template-columns:repeat(3,1fr)}
+  .foot-brand{grid-column:1/-1}
+}
+@media (max-width:860px){
+  .nav,.hdr-link.hide-m,.cur-toggle{display:none}
+  .menu-btn{display:flex}
+  .header-row{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px 14px}
+  .search{order:5;max-width:none;flex-basis:100%;height:42px}
+  .logo-text small{display:none}
+  .logo-text{font-size:17px}
+  .logo-mark{width:36px;height:36px;font-size:17px}
+  .hdr-link{padding:4px 6px;font-size:11px}
+  .header-row{flex-wrap:wrap}
+  .hdr-links{flex-shrink:0}
+  .cats{grid-template-columns:repeat(9,96px)}
+  .slide{grid-template-columns:1fr;height:auto;padding:40px 0 56px}
+  .slide-text{padding:0 20px}
+  .slide-art{display:none}
+  .hero-arrow{display:none}
+  .rail{grid-auto-columns:calc((100% - 16px)/2.2)}
+  .rail-btn{display:none}
+  .promo-sm{grid-template-columns:1fr 1fr}
+  .promo-lg{grid-template-columns:1fr}
+  .brands{grid-template-columns:repeat(3,1fr)}
+  .workshop .wrap{grid-template-columns:1fr}
+  .pkgs{grid-template-columns:1fr}
+  .usp .wrap{grid-template-columns:1fr 1fr}
+  .usp a+a{border-left:none}
+  .about-shop{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .collect a{display:none}
+}
+
+
+
+/* ── Page hero ── */
+.phero{background:var(--black);color:var(--white)}
+.phero-in{padding-top:36px;padding-bottom:36px}
+.phero .crumbs-h{font-size:13px;opacity:.75;margin-bottom:14px}
+.phero .crumbs-h a{text-decoration:underline;text-underline-offset:3px}
+.phero h1{font-size:clamp(32px,4.6vw,56px);font-weight:900;line-height:1.05;letter-spacing:-1.5px}
+.phero p{font-size:17px;opacity:.85;margin-top:14px;max-width:640px}
+
+/* ── Creator ── */
+.cr{padding:28px 20px 72px;max-width:880px}
+.cr h2{font-size:22px;font-weight:900;margin:36px 0 12px}.cr h2:first-child{margin-top:0}
+.cr-rates{display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid #000}
+.cr-rates div{padding:18px 14px}.cr-rates div+div{border-left:1px solid var(--grey-300)}
+.cr-rates b{display:block;font-size:32px;font-weight:900;line-height:1.1}.cr-rates span{font-size:14px}
+.cr ol{margin:0 0 0 20px;display:grid;gap:8px}.cr p{max-width:62ch}
+.cr-act{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.cr form{display:flex;flex-direction:column;gap:14px;max-width:560px}
+.cr form label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px}
+.cr input[type=text],.cr input[type=url],.cr input[type=search]{font:inherit;font-size:16px;font-weight:400;height:48px;padding:0 14px;border:1px solid var(--grey-300);background:#fff;border-radius:0;width:100%}
+.cr form .cr-ok{flex-direction:row;gap:10px;font-weight:400;align-items:flex-start;line-height:1.5}.cr-ok input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:#000}
+.cr-sum{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--grey-300)}
+.cr-sum div{padding:16px 14px}.cr-sum div+div{border-left:1px solid var(--grey-300)}.cr-sum div.k{background:#000;color:#fff}
+.cr-sum b{display:block;font-size:22px;font-weight:900}.cr-sum small{font-size:13px;opacity:.8;display:block;line-height:1.35}
+.cr-link{display:flex;gap:8px;align-items:center;background:var(--grey-100);padding:10px 10px 10px 14px;font-size:14px}.cr-link code{flex:1;font:inherit;overflow-wrap:anywhere}
+.cr .btn-s{height:44px;padding:0 16px;font-size:14px;flex:none;border-radius:0}
+.cr-p{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--grey-300)}
+.cr-p img,.cr-ph{width:56px;height:56px;object-fit:contain;background:var(--grey-100)}.cr-p b{display:block;line-height:1.35}.cr small{color:var(--grey-600)}.cr-sum small{color:inherit}
+.cr-o{display:flex;justify-content:space-between;gap:14px;padding:14px 0;border-bottom:1px solid var(--grey-300)}.cr-o>div:last-child{text-align:right;flex:none}
+.cr-st{font-size:12px;font-weight:800;border:1px solid #000;padding:2px 8px;white-space:nowrap}.cr-st.due{background:#000;color:#fff}.cr-st.off{border-color:var(--grey-300);color:var(--grey-600)}
+.cr-err{color:#b00020;font-weight:700;font-size:14px}.cr-empty{padding:28px 0;color:var(--grey-600)}
+.btn[disabled]{opacity:.5;cursor:default}
+@media(max-width:620px){.cr-sum{grid-template-columns:1fr 1fr}.cr-sum div:nth-child(3){border-left:0}.cr-sum div:nth-child(n+3){border-top:1px solid var(--grey-300)}.cr-rates b{font-size:26px}.cr-rates div{padding:14px 10px}}
+</style>
+</head>
+<body>
+
+<section class="phero"><div class="wrap phero-in"><nav class="crumbs-h"><a href="account.html" id="crBack"></a></nav><h1 id="crH1"></h1><p id="crSub"></p></div></section>
+<main class="wrap cr" id="cr" translate="no"></main>
+
+<script src="i18n.js"></script>
+<script src="layout.js"></script>
+<script>
+/* ສ້າງລາຍໄດ້ກັບ Sevenday — Edge Function creator-web (POS supabase/178)
+ * ອັດຕາ, ຄ່າຄອມ ແລະ ສະຖານະມາຈາກຖານຂໍ້ມູນ — ໜ້ານີ້ບໍ່ຄິດເງິນເອງ · ບໍ່ມີຂໍ້ມູນຜູ້ຊື້ */
+const TX = {
+  h1: ['ສ້າງລາຍໄດ້ກັບ Sevenday', 'สร้างรายได้กับ Sevenday', 'Earn with Sevenday'], sub: ['ເຮັດວິດີໂອແນະນຳສິນຄ້າ ວາງລິ້ງຂອງທ່ານ ແລ້ວຮັບຄ່າຄອມເມື່ອມີຄົນຊື້', 'ทำวิดีโอแนะนำสินค้า วางลิงก์ของคุณ แล้วรับค่าคอมเมื่อมีคนซื้อ', 'Post videos about our products, add your link, and earn when someone buys'],
+  back: ['ບັນຊີຂອງຂ້ອຍ', 'บัญชีของฉัน', 'My account'], loading: ['ກຳລັງໂຫຼດ...', 'กำลังโหลด...', 'Loading...'], retry: ['ລອງອີກຄັ້ງ', 'ลองอีกครั้ง', 'Try again'], ERROR: ['ເຊື່ອມຕໍ່ບໍ່ໄດ້ ກະລຸນາລອງໃໝ່', 'เชื่อมต่อไม่ได้ กรุณาลองใหม่', "Couldn't connect. Please try again"],
+  closedH: ['ຍັງບໍ່ເປີດຮັບສະໝັກ', 'ยังไม่เปิดรับสมัคร', "Applications aren't open yet"], closedP: ['ຕິດຕາມຂ່າວໄດ້ທາງເພຈຂອງຮ້ານ', 'ติดตามข่าวได้ทางเพจของร้าน', "Follow the shop's page for news"],
+  rate: ['ຄ່າຄອມ', 'ค่าคอม', 'Commission'], bike: ['ລົດຖີບ', 'จักรยาน', 'Bikes'], parts: ['ອາໄຫຼ່', 'อะไหล่', 'Parts'], general: ['ສິນຄ້າທົ່ວໄປ', 'สินค้าทั่วไป', 'Other products'], rateN: ['ຄິດຈາກລາຄາທີ່ລູກຄ້າຈ່າຍຈິງ. ງານບໍລິການ ແລະ ສິນຄ້າຝາກຂາຍບໍ່ມີຄ່າຄອມ.', 'คิดจากราคาที่ลูกค้าจ่ายจริง งานบริการและสินค้าฝากขายไม่มีค่าคอม', "Based on what the customer actually pays. Services and consigned items don't earn commission."],
+  how: ['ເຮັດແນວໃດ', 'ทำอย่างไร', 'How it works'], h_1: ['ສະໝັກ ແລະ ໃສ່ລິ້ງຊ່ອງຂອງທ່ານ. ຮ້ານກວດ ແລະ ອະນຸມັດ.', 'สมัครและใส่ลิงก์ช่องของคุณ ร้านตรวจและอนุมัติ', 'Apply with a link to your channel. The shop reviews it.'], h_2: ['ເລືອກສິນຄ້າ ຄັດລອກລິ້ງຂອງທ່ານ ໄປວາງໃນວິດີໂອ ຫຼື ໂພສ.', 'เลือกสินค้า คัดลอกลิงก์ของคุณไปวางในวิดีโอหรือโพสต์', 'Pick a product and paste your link in your video or post.'],
+  h_3: ['ມີຄົນສັ່ງຊື້ໃນເວັບຜ່ານລິ້ງຂອງທ່ານ ພາຍໃນ {d} ມື້ = ທ່ານໄດ້ຄ່າຄອມ.', 'มีคนสั่งซื้อบนเว็บผ่านลิงก์ของคุณภายใน {d} วัน = คุณได้ค่าคอม', 'You earn when someone orders on the website within {d} days of opening your link.'], h_4: ['ຮ້ານໂອນໃຫ້ຫຼັງລູກຄ້າຈ່າຍຄົບ ແລະ ຜ່ານ {h} ມື້.', 'ร้านโอนให้หลังลูกค้าจ่ายครบและผ่านไป {h} วัน', 'The shop pays you once the customer has paid in full and {h} days have passed.'],
+  join: ['ສະໝັກສ້າງລາຍໄດ້', 'สมัครสร้างรายได้', 'Apply now'], login: ['ມີບັນຊີແລ້ວ ເຂົ້າສູ່ລະບົບ', 'มีบัญชีแล้ว เข้าสู่ระบบ', 'I have an account'],
+  apH: ['ສະໝັກ', 'สมัคร', 'Apply'], l1: ['ລິ້ງຊ່ອງຫຼັກຂອງທ່ານ', 'ลิงก์ช่องหลักของคุณ', 'Your main channel link'], l2: ['ຊ່ອງອື່ນ (ບໍ່ບັງຄັບ)', 'ช่องอื่น (ไม่บังคับ)', 'Another channel (optional)'],
+  ok: ['ຂ້ອຍຈະບອກຜູ້ຊົມວ່າລິ້ງນີ້ໄດ້ຄ່າຄອມ, ບໍ່ສັ່ງຊື້ຜ່ານລິ້ງຂອງຕົນເອງ, ແລະ ເຂົ້າໃຈວ່າຮ້ານຕັດຄ່າຄອມໄດ້ຖ້າຄຳສັ່ງຊື້ຜິດປົກກະຕິ', 'ฉันจะบอกผู้ชมว่าลิงก์นี้ได้ค่าคอม ไม่สั่งซื้อผ่านลิงก์ของตัวเอง และเข้าใจว่าร้านตัดค่าคอมได้ถ้าคำสั่งซื้อผิดปกติ', "I'll tell viewers the link earns commission, I won't order through my own link, and I understand the shop can cancel commission on suspicious orders"], send: ['ສົ່ງໃບສະໝັກ', 'ส่งใบสมัคร', 'Send application'],
+  penH: ['ລໍຖ້າຮ້ານອະນຸມັດ', 'รอร้านอนุมัติ', 'Waiting for approval'], penP: ['ໄດ້ຮັບໃບສະໝັກແລ້ວ. ເມື່ອອະນຸມັດ ລິ້ງຂອງທ່ານຈະຂຶ້ນຢູ່ໜ້ານີ້.', 'ได้รับใบสมัครแล้ว เมื่ออนุมัติ ลิงก์ของคุณจะขึ้นในหน้านี้', "We have your application. Your link appears here once it's approved."], rejH: ['ໃບສະໝັກຍັງບໍ່ຜ່ານ', 'ใบสมัครยังไม่ผ่าน', 'Application not approved'], susH: ['ບັນຊີ Creator ຖືກລະງັບ', 'บัญชี Creator ถูกระงับ', 'Creator account suspended'], susP: ['ລິ້ງຂອງທ່ານບໍ່ນັບຄຳສັ່ງຊື້ໃໝ່. ກະລຸນາຕິດຕໍ່ຮ້ານ.', 'ลิงก์ของคุณไม่นับคำสั่งซื้อใหม่ กรุณาติดต่อร้าน', "Your links don't count new orders. Please contact the shop."], reason: ['ເຫດຜົນ', 'เหตุผล', 'Reason'],
+  s_unpaid: ['ລໍຖ້າລູກຄ້າຈ່າຍ', 'รอลูกค้าจ่าย', 'Awaiting customer payment'], s_waiting: ['ພັກເງິນ {h} ມື້', 'พักเงิน {h} วัน', 'On {h}-day hold'], s_due: ['ພ້ອມຈ່າຍ', 'พร้อมจ่าย', 'Ready to pay'], s_paid: ['ໄດ້ຮັບແລ້ວ', 'ได้รับแล้ว', 'Paid'], s_cancelled: ['ບິນຍົກເລີກ', 'บิลยกเลิก', 'Order cancelled'], s_blocked: ['ບໍ່ໄດ້ຄ່າຄອມ', 'ไม่ได้ค่าคอม', 'No commission'],
+  lnH: ['ລິ້ງຂອງທ່ານ', 'ลิงก์ของคุณ', 'Your links'], home: ['ໜ້າຮ້ານ', 'หน้าร้าน', 'Shop home page'], find: ['ຄົ້ນຫາສິນຄ້າເພື່ອສ້າງລິ້ງ', 'ค้นหาสินค้าเพื่อสร้างลิงก์', 'Find a product to link to'], copy: ['ຄັດລອກລິ້ງ', 'คัดลอกลิงก์', 'Copy link'], copied: ['ຄັດລອກແລ້ວ', 'คัดลอกแล้ว', 'Copied'], none: ['ບໍ່ພົບສິນຄ້າ', 'ไม่พบสินค้า', 'No products found'], clicks: ['ຄົນກົດລິ້ງໃນ 30 ມື້: {n}', 'คนกดลิงก์ใน 30 วัน: {n}', 'Link clicks in 30 days: {n}'],
+  orH: ['ຄຳສັ່ງຊື້ຜ່ານລິ້ງ', 'คำสั่งซื้อผ่านลิงก์', 'Orders through your links'], orN: ['ຍັງບໍ່ມີ. ວາງລິ້ງໃນວິດີໂອທຳອິດຂອງທ່ານໄດ້ເລີຍ.', 'ยังไม่มี วางลิงก์ในวิดีโอแรกของคุณได้เลย', 'None yet. Add your link to your first video.'], of: ['ຂອງ', 'ของ', 'of'],
+  paH: ['ບັນຊີຮັບເງິນ', 'บัญชีรับเงิน', 'Payout account'], bank: ['ທະນາຄານ', 'ธนาคาร', 'Bank'], name: ['ຊື່ບັນຊີ', 'ชื่อบัญชี', 'Account name'], no: ['ເລກບັນຊີ', 'เลขบัญชี', 'Account number'], save: ['ບັນທຶກ', 'บันทึก', 'Save'], change: ['ປ່ຽນບັນຊີ', 'เปลี่ยนบัญชี', 'Change account'], saved: ['ບັນທຶກແລ້ວ', 'บันทึกแล้ว', 'Saved'], hisH: ['ການໂອນເງິນ', 'การโอนเงิน', 'Payouts'],
+  BAD_LINK: ['ໃສ່ລິ້ງທີ່ຂຶ້ນຕົ້ນດ້ວຍ https:// ຈາກ TikTok, Facebook, YouTube ຫຼື Instagram', 'ใส่ลิงก์ที่ขึ้นต้นด้วย https:// จาก TikTok, Facebook, YouTube หรือ Instagram', 'Enter a link starting with https:// from TikTok, Facebook, YouTube or Instagram'], NO_CONSENT: ['ກະລຸນາຕິກຍອມຮັບເງື່ອນໄຂກ່ອນ', 'กรุณาติ๊กยอมรับเงื่อนไขก่อน', 'Please accept the terms first'], NO_PHONE: ['ບັນຊີນີ້ບໍ່ມີເບີໂທ ກະລຸນາຕິດຕໍ່ຮ້ານ', 'บัญชีนี้ไม่มีเบอร์โทร กรุณาติดต่อร้าน', 'This account has no phone number. Please contact the shop'], BAD_PAYOUT: ['ກວດຊື່ທະນາຄານ ຊື່ບັນຊີ ແລະ ເລກບັນຊີ (ຕົວເລກ 6–24 ໂຕ)', 'ตรวจชื่อธนาคาร ชื่อบัญชี และเลขบัญชี (ตัวเลข 6–24 หลัก)', 'Check the bank, account name and number (6–24 digits)'], CREATOR_OFF: ['ຍັງບໍ່ເປີດຮັບສະໝັກ', 'ยังไม่เปิดรับสมัคร', "Applications aren't open yet"]
+};
+const tx = (k, v) => { let s = (TX[k] || TX.ERROR)[{ lo: 0, th: 1, en: 2 }[sdLang()] || 0]; Object.keys(v || {}).forEach(x => { s = s.replace('{' + x + '}', v[x]); }); return s; };
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const baht = n => '฿' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+const day = d => new Date(d).toLocaleDateString('en-GB', { timeZone: 'Asia/Vientiane' });
+const user = (() => { try { const u = JSON.parse(sessionStorage.getItem('sd_user') || 'null'); return u && u.token ? u : null; } catch (_) { return null; } })();
+let S = { d: null, err: '', busy: false, q: '', prods: null, edit: false };
+async function api(op, body) {
+  let r, j;
+  try { r = await fetch(SD_CR_API + '?op=' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(user ? { token: user.token } : {}, body)) }); j = await r.json(); } catch (_) { throw { code: 'ERROR' }; }
+  if (r.status === 401) { sessionStorage.removeItem('sd_user'); location.replace('login.html#creator'); throw { code: 'ERROR' }; }
+  if (!r.ok || !j.ok) throw { code: TX[j.code] ? j.code : 'ERROR' };
+  return j;
+}
+async function load() {
+  S.err = ''; S.d = null; draw();
+  try { S.d = user ? await api('me') : Object.assign(await (await fetch(SD_CR_API + '?op=info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })).json(), { status: 'guest' }); if (!S.d.ok) throw { code: 'ERROR' }; }
+  catch (e) { S.d = null; S.err = tx(e.code || 'ERROR'); }
+  draw();
+  if (S.d && S.d.code && !S.prods) { try { const j = await (await fetch('data/catalog.json')).json(); S.prods = (j.products || []).filter(p => p.price_thb > 0 && !/บริการ|service/i.test(p.type || '')); } catch (_) { S.prods = []; } drawProds(); }
+}
+const err = () => S.err ? '<p class="cr-err" role="alert">' + esc(S.err) + '</p>' : '';
+const rates = d => '<h2>' + esc(tx('rate')) + '</h2><div class="cr-rates">' + ['bike', 'parts', 'general'].map(k => '<div><b>' + Number(d[k]) + '%</b><span>' + esc(tx(k)) + '</span></div>').join('') + '</div><p style="margin-top:10px"><small>' + esc(tx('rateN')) + '</small></p>';
+const how = d => '<h2>' + esc(tx('how')) + '</h2><ol><li>' + esc(tx('h_1')) + '</li><li>' + esc(tx('h_2')) + '</li><li>' + esc(tx('h_3', { d: d.linkDays })) + '</li><li>' + esc(tx('h_4', { h: d.holdDays })) + '</li></ol>';
+const form = () => '<h2>' + esc(tx('apH')) + '</h2><form id="crA" novalidate><label>' + esc(tx('l1')) + '<input type="url" name="l1" maxlength="200" placeholder="https://www.tiktok.com/@yourname" value="' + esc(S.l1) + '"></label><label>' + esc(tx('l2')) + '<input type="url" name="l2" maxlength="200" value="' + esc(S.l2) + '"></label><label class="cr-ok"><input type="checkbox" name="ok"' + (S.ok ? ' checked' : '') + '><span>' + esc(tx('ok')) + '</span></label>' + err() + '<button class="btn btn-black"' + (S.busy ? ' disabled' : '') + '>' + esc(tx('send')) + '</button></form>';
+const url = sku => 'https://sevendaybike.com/' + (sku ? 'product.html?sku=' + encodeURIComponent(sku) + '&' : '?') + 'ref=' + S.d.code;
+const linkRow = (label, u) => '<div class="cr-link"><code>' + esc(u) + '</code><button type="button" class="btn btn-black btn-s" data-copy="' + esc(u) + '" aria-label="' + esc(tx('copy') + ' ' + label) + '">' + esc(tx('copy')) + '</button></div>';
+function prodRows() {
+  if (!S.prods) return ''; const q = S.q.trim().toLowerCase();
+  const f = S.prods.filter(p => !q || (p.name + ' ' + p.sku).toLowerCase().includes(q)).slice(0, q ? 20 : 5);
+  return f.length ? f.map(p => { const im = sdImgUrl(p.image || ''); return '<div class="cr-p">' + (im ? '<img loading="lazy" alt="" src="' + esc(im) + '">' : '<div class="cr-ph"></div>') + '<div><b>' + esc(p.name) + '</b><small>' + baht(p.price_thb) + '</small></div><button type="button" class="btn btn-line btn-s" data-copy="' + esc(url(p.sku)) + '" aria-label="' + esc(tx('copy') + ' ' + p.name) + '">' + esc(tx('copy')) + '</button></div>'; }).join('') : '<p class="cr-empty">' + esc(tx('none')) + '</p>';
+}
+function drawProds() { if ($('crP')) $('crP').innerHTML = prodRows(); }
+function dash(d) {
+  const s = d.sums, h = { h: d.holdDays }, st = k => '<span class="cr-st ' + (k === 'due' ? 'due' : k === 'cancelled' || k === 'blocked' ? 'off' : '') + '">' + esc(tx('s_' + k, h)) + '</span>';
+  return (d.status === 'suspended' ? '<h2>' + esc(tx('susH')) + '</h2><p>' + esc(tx('susP')) + '</p><h2 style="display:none"></h2>' : '') +
+    '<div class="cr-sum" style="margin-top:' + (d.status === 'suspended' ? 24 : 0) + 'px"><div class="k"><b>' + baht(s.due) + '</b><small>' + esc(tx('s_due')) + '</small></div><div><b>' + baht(s.waiting) + '</b><small>' + esc(tx('s_waiting', h)) + '</small></div><div><b>' + baht(s.unpaid) + '</b><small>' + esc(tx('s_unpaid')) + '</small></div><div><b>' + baht(s.paid) + '</b><small>' + esc(tx('s_paid')) + '</small></div></div>' +
+    (d.status === 'approved' ? '<h2>' + esc(tx('lnH')) + '</h2>' + linkRow(tx('home'), url('')) + '<p style="margin:8px 0 18px"><small>' + esc(tx('clicks', { n: Number(d.clicks30).toLocaleString('en-US') })) + '</small></p><input type="search" id="crQ" value="' + esc(S.q) + '" placeholder="' + esc(tx('find')) + '" aria-label="' + esc(tx('find')) + '"><div id="crP">' + prodRows() + '</div>' : '') +
+    '<h2>' + esc(tx('orH')) + '</h2>' + (d.orders.length ? d.orders.map(o => '<div class="cr-o"><div>' + (o.items || []).map(i => '<b>' + esc(i.name) + '</b><br><small>' + Number(i.pct) + '% ' + esc(tx('of')) + ' ' + baht(i.base) + '</small>').join('<br>') + '<br><small>' + day(o.date) + '</small></div><div><b>' + baht(o.amount) + '</b><br>' + st(o.state) + '</div></div>').join('') : '<p class="cr-empty">' + esc(tx('orN')) + '</p>') +
+    (d.status === 'approved' ? '<h2>' + esc(tx('paH')) + '</h2>' + (d.payout && !S.edit ? '<p><b>' + esc(d.payout.bank) + '</b> · ' + esc(d.payout.name) + ' · ' + esc(d.payout.no) + '</p><p style="margin-top:12px"><button type="button" class="btn btn-line btn-s" data-edit="1">' + esc(tx('change')) + '</button></p>'
+      : '<form id="crB" novalidate><label>' + esc(tx('bank')) + '<input type="text" name="bank" maxlength="60" placeholder="BCEL"></label><label>' + esc(tx('name')) + '<input type="text" name="name" maxlength="100"></label><label>' + esc(tx('no')) + '<input type="text" name="no" inputmode="numeric" maxlength="32" autocomplete="off"></label>' + err() + '<button class="btn btn-black"' + (S.busy ? ' disabled' : '') + '>' + esc(tx('save')) + '</button></form>') : '') +
+    (d.payouts.length ? '<h2>' + esc(tx('hisH')) + '</h2>' + d.payouts.map(p => '<div class="cr-o"><div>' + day(p.date) + '</div><div><b>' + baht(p.thb) + '</b>' + (p.currency !== 'THB' ? '<br><small>' + Number(p.amount).toLocaleString('en-US') + ' ' + esc(p.currency) + '</small>' : '') + '</div></div>').join('') : '');
+}
+function draw() {
+  $('crBack').textContent = tx('back'); $('crH1').textContent = tx('h1'); $('crSub').textContent = tx('sub'); document.title = tx('h1') + ' — Sevenday Bike';
+  const M = $('cr'), d = S.d;
+  if (!d) { M.innerHTML = S.err ? err() + '<br><button class="btn btn-black" type="button" data-retry="1">' + esc(tx('retry')) + '</button>' : '<p class="cr-empty">' + esc(tx('loading')) + '</p>'; return; }
+  if (d.code) { M.innerHTML = dash(d); return; }
+  if (d.status === 'pending') { M.innerHTML = '<h2>' + esc(tx('penH')) + '</h2><p>' + esc(tx('penP')) + '</p>' + rates(d); return; }
+  if (!d.open) { M.innerHTML = '<h2>' + esc(tx('closedH')) + '</h2><p>' + esc(tx('closedP')) + '</p>'; return; }
+  M.innerHTML = (d.status === 'rejected' ? '<h2>' + esc(tx('rejH')) + '</h2><p>' + esc(tx('reason')) + ': ' + esc(d.reason) + '</p>' : '') + rates(d) + how(d) +
+    (user ? form() : '<div class="cr-act"><a class="btn btn-black" href="login.html#creator">' + esc(tx('join')) + '</a><a class="btn btn-line" href="login.html#creator">' + esc(tx('login')) + '</a></div>');
+}
+async function copy(b) {
+  const t = b.dataset.copy; let ok = false;
+  try { await navigator.clipboard.writeText(t); ok = true; } catch (_) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (_) {} a.remove(); }
+  if (ok) { b.textContent = tx('copied'); setTimeout(() => { b.textContent = tx('copy'); }, 1600); } else prompt(tx('copy'), t);
+}
+$('cr').addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]'); if (c) { copy(c); return; }
+  if (e.target.closest('[data-edit]')) { S.edit = true; S.err = ''; draw(); return; }
+  if (e.target.closest('[data-retry]')) load();
+});
+$('cr').addEventListener('input', e => { if (e.target.id === 'crQ') { S.q = e.target.value; drawProds(); } if (e.target.name === 'l1' || e.target.name === 'l2') S[e.target.name] = e.target.value; if (e.target.name === 'ok') S.ok = e.target.checked; });
+$('cr').addEventListener('submit', async e => {
+  e.preventDefault(); if (S.busy) return; const f = e.target, B = f.id === 'crB'; S.err = '';
+  const v = B ? { bank: f.elements.bank.value, name: f.elements.name.value, no: f.elements.no.value } : null; const btn = f.querySelector('button'); S.busy = true; btn.disabled = true;
+  try {
+    if (B) { await api('payout', v); S.edit = false; toast(tx('saved')); }
+    else { if (!S.ok) throw { code: 'NO_CONSENT' }; await api('apply', { links: [S.l1, S.l2].filter(x => (x || '').trim()).map(x => x.trim()), consent: true }); }
+    S.busy = false; await load();
+  } catch (x) { S.busy = false; S.err = tx(x.code || 'ERROR'); draw(); if (B) { const g = $('crB'); Object.keys(v).forEach(k => { g.elements[k].value = v[k]; }); } }
+});
+document.addEventListener('langchange', draw);
+load();
+</script>
+</body>
+</html>
