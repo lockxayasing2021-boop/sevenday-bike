@@ -621,7 +621,7 @@ function addToCart(skuEnc){
   const p = all.find(x=>x.sku===sku); if(!p) return;
   const cart = getCart();
   const row = cart.find(i=>i.sku===sku);
-  if (row) row.qty += 1; else cart.push({sku:p.sku,name:p.name,price:p.price,qty:1});
+  if (row) row.qty += 1; else cart.push({sku:p.sku,name:p.name,price:p.price,qty:1,image:p.image||'',category:p.category||''});
   setCart(cart); updateCartCount();
   if (window.sdTrack) sdTrack('add_to_cart', { sku: p.sku, name: p.name, value: p.price });
   toast(`ເພີ່ມ ${p.name} ໃສ່ກະຕ່າແລ້ວ <a href="cart.html">ເບິ່ງກະຕ່າ</a>`);
