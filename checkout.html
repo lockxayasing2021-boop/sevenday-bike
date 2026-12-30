@@ -400,8 +400,8 @@ main.wrap{padding-top:8px}
 
 
 
-<script src="i18n.js"></script>
-<script src="layout.js"></script>
+<script src="i18n.js?v=181"></script>
+<script src="layout.js?v=181"></script>
 <script>
 
 function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທະບຽນແລ້ວ — ຈະສົ່ງໂປຣໂມຊັນໃຫ້ທາງອີເມວ'); }
@@ -415,7 +415,8 @@ const COUPONS={};
 const RW_API='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/reward-web', RW_RE=/^SD[A-Z0-9]{7}$/;
 // 166: ໃຊ້ໄດ້ສະເພາະອາໄຫຼ່ / ອຸປະກອນ / ງານສ້ອມ (ລົດຖີບບໍ່ໄດ້) — ເຊີບເວີບອກລາຄາຫຼັງຫຼຸດຂອງແຕ່ລະຊິ້ນ
 let rwAfter={};
-const couponPrice=i=>coupon&&RW_RE.test(coupon)&&rwAfter[i.sku]&&rwAfter[i.sku].price===i.price?rwAfter[i.sku].after:i.price;
+sdDealer.retail=new URLSearchParams(location.search).get('retail')==='1';   // ຕົວແທນເລືອກສັ່ງລາຄາປົກກະຕິ (ຍອດບໍ່ເຖິງຂັ້ນຕ່ຳ)
+const couponPrice=i=>!sdDealer.on&&coupon&&RW_RE.test(coupon)&&rwAfter[i.sku]&&rwAfter[i.sku].price===i.price?rwAfter[i.sku].after:i.price;
 const couponOff=list=>list.reduce((s,i)=>s+(i.price-couponPrice(i))*i.qty,0);
 async function rwLoad(code){ const j=await rwPost('code',{code,skus:getCart().filter(i=>!i.consign).map(i=>i.sku)}); rwAfter={}; (j.items||[]).forEach(x=>rwAfter[x.sku]={price:Number(x.price),after:Number(x.after)}); return j; }
 async function rwPost(op,body){ const r=await fetch(RW_API+'?op='+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok){ const e=new Error(j.code||'ERROR'); e.code=j.code; throw e; } return j; }
@@ -423,20 +424,46 @@ let coupon=null; try{coupon=sessionStorage.getItem('sd_coupon');}catch(_){}
 const $=id=>document.getElementById(id);
 const LDB_QR='assets/ldb-qr.jpg', CW_API='https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/consign-web';
 function totals(){ const c=getCart(); const nrm=c.filter(i=>!i.consign), con=c.filter(i=>i.consign);
-  const sub=nrm.reduce((s,i)=>s+i.price*i.qty,0), subC=con.reduce((s,i)=>s+i.price,0);
-  const d=couponOff(nrm);   // ຄູປ໋ອງໃຊ້ກັບສິນຄ້າທົ່ວໄປເທົ່ານັ້ນ (ບໍ່ໃຊ້ກັບຂອງຝາກຂາຍ)
-  return {sub,subC,d,totalN:sub-d,total:sub-d+subC,hasN:nrm.length>0,hasC:con.length>0}; }
+  const dl=sdDealer.on&&nrm.length?sdDealer.sum(nrm):null;   // POS 181
+  const sub=dl?dl.retail:nrm.reduce((s,i)=>s+i.price*i.qty,0), subC=con.reduce((s,i)=>s+i.price,0);
+  const d=dl?dl.off:couponOff(nrm);   // ຄູປ໋ອງໃຊ້ກັບສິນຄ້າທົ່ວໄປເທົ່ານັ້ນ (ບໍ່ໃຊ້ກັບຂອງຝາກຂາຍ)
+  return {dl,sub,subC,d,totalN:sub-d,total:sub-d+subC,hasN:nrm.length>0,hasC:con.length>0}; }
+let finished=false;
 function renderSum(){
-  const c=getCart();
+  if(finished) return;
+  const c=getCart(), wait=sdDealer.wait()&&c.some(i=>!i.consign);
   if(!c.length){ $('main').innerHTML='<div class="done"><h1>ກະຕ່າຍັງວ່າງຢູ່</h1><p style="color:var(--grey-600);margin-bottom:24px">ເລືອກສິນຄ້າກ່ອນ ແລ້ວຈຶ່ງສັ່ງຊື້</p><a class="btn btn-black" href="catalogue.html">ເລືອກຊື້ສິນຄ້າ</a></div>'; return; }
-  $('items').innerHTML=c.map(i=>`<div class="it"><div class="th">${i.image?`<img src="${i.image}" alt="">`:`<svg viewBox="0 0 120 70"><use href="${iconFor((i.category||'')+' '+i.name)}"/></svg>`}<span>${i.qty}</span></div><b>${i.name}${i.consign?' <small style="border:1px solid #000;padding:0 4px;font-size:10px">ຝາກຂາຍ</small>':''}</b><span>${!i.consign&&couponPrice(i)<i.price?`<s style="color:var(--grey-600);font-size:.85em">${fmt(i.price*i.qty)}</s> ${fmt(couponPrice(i)*i.qty)}`:fmt(i.price*i.qty)}</span></div>`).join('');
+  $('items').innerHTML=c.map(i=>`<div class="it"><div class="th">${i.image?`<img src="${i.image}" alt="">`:`<svg viewBox="0 0 120 70"><use href="${iconFor((i.category||'')+' '+i.name)}"/></svg>`}<span>${i.qty}</span></div><b>${i.name}${i.consign?' <small style="border:1px solid #000;padding:0 4px;font-size:10px">ຝາກຂາຍ</small>':''}</b><span>${!i.consign&&wait?'…':!i.consign&&sdDealer.on?(q=>q.gone?'—':q.price<q.retail?`<s style="color:var(--grey-600);font-size:.85em">${fmt(q.retail*i.qty)}</s> ${fmt(q.price*i.qty)}`:fmt(q.retail*i.qty))(sdDealer.line(i)):!i.consign&&couponPrice(i)<i.price?`<s style="color:var(--grey-600);font-size:.85em">${fmt(i.price*i.qty)}</s> ${fmt(couponPrice(i)*i.qty)}`:fmt(i.price*i.qty)}</span></div>`).join('');
   const t=totals();
-  $('totals').innerHTML=`${t.hasN?`<div class="r" style="margin-top:10px"><span>ສິນຄ້າທົ່ວໄປ</span><span>${fmt(t.sub)}</span></div>`:''}${t.d?`<div class="r"><span>ສ່ວນຫຼຸດ ${coupon}</span><span>−${fmt(t.d)}</span></div>`:''}${t.hasC?`<div class="r" style="margin-top:${t.hasN?0:10}px"><span>ສິນຄ້າຝາກຂາຍ</span><span>${fmt(t.subC)}</span></div>`:''}<div class="r"><span>ຄ່າສົ່ງ</span><span id="shipTxt">ຟຣີ</span></div><div class="r t"><span>ລວມ</span><span>${fmt(t.total)}</span></div><div style="font-size:12px;color:var(--grey-600);text-align:right">${'≈ '+fmtIn(t.total, currency==='LAK'?'THB':'LAK')}</div>${t.hasC&&t.hasN?`<div style="font-size:12px;color:var(--grey-600);margin-top:8px">ຈ່າຍ 2 ຍອດແຍກກັນ: ສິນຄ້າທົ່ວໄປ ${fmt(t.totalN)} (QR BCEL) · ສິນຄ້າຝາກຂາຍ ${fmt(t.subC)} (QR LDB)</div>`:''}`;
+  $('totals').innerHTML=`${t.hasN?`<div class="r" style="margin-top:10px"><span>ສິນຄ້າທົ່ວໄປ</span><span>${fmt(t.sub)}</span></div>`:''}${t.d?`<div class="r"><span>${t.dl?'ສ່ວນຫຼຸດຕົວແທນ':'ສ່ວນຫຼຸດ '+coupon}</span><span>−${fmt(t.d)}</span></div>`:''}${t.hasC?`<div class="r" style="margin-top:${t.hasN?0:10}px"><span>ສິນຄ້າຝາກຂາຍ</span><span>${fmt(t.subC)}</span></div>`:''}<div class="r"><span>ຄ່າສົ່ງ</span><span id="shipTxt">ຟຣີ</span></div><div class="r t"><span>ລວມ</span><span>${fmt(t.total)}</span></div><div style="font-size:12px;color:var(--grey-600);text-align:right">${'≈ '+fmtIn(t.total, currency==='LAK'?'THB':'LAK')}</div>${t.hasC&&t.hasN?`<div style="font-size:12px;color:var(--grey-600);margin-top:8px">ຈ່າຍ 2 ຍອດແຍກກັນ: ສິນຄ້າທົ່ວໄປ ${fmt(t.totalN)} (QR BCEL) · ສິນຄ້າຝາກຂາຍ ${fmt(t.subC)} (QR LDB)</div>`:''}`;
   $('payStack').style.display=t.hasN?'':'none'; $('payConsign').style.display=t.hasC?'block':'none';
-  shipTxt();
+  if(wait) $('totals').innerHTML='<div class="r t"><span>ລວມ</span><span>…</span></div>';
+  dealerUi(t,wait); shipTxt();
 }
+/* ຕົວແທນ (POS 181): ໜ້າດຽວກັນ ຕ່າງແຕ່ລາຄາ, ຍອດຂັ້ນຕ່ຳ ແລະ ສົ່ງໄດ້ທຸກແຂວງ */
+const DT={ERROR:'ໂຫຼດລາຄາສົ່ງບໍ່ໄດ້ ກະລຸນາລອງໃໝ່',SESSION_EXPIRED:'<a href="login.html" style="text-decoration:underline">ເຂົ້າສູ່ລະບົບໃໝ່ເພື່ອໃຊ້ລາຄາສົ່ງ</a>',PRICE_CHANGED:'ລາຄາປ່ຽນແລ້ວ ກວດຍອດໃໝ່ ແລ້ວກົດຢືນຢັນອີກຄັ້ງ',
+  OUT_OF_STOCK:'ຂອງບໍ່ພໍ ຫຼື ບໍ່ຂາຍແລ້ວ — <a href="cart.html" style="text-decoration:underline">ປັບຈຳນວນໃນກະຕ່າ</a>',OFF:'ບັນຊີນີ້ໃຊ້ລາຄາສົ່ງບໍ່ໄດ້ແລ້ວ ກວດຍອດໃໝ່ກ່ອນຢືນຢັນ',ORDER:'ສົ່ງອໍເດີບໍ່ສຳເລັດ ກະລຸນາກົດຢືນຢັນອີກຄັ້ງ'};
+const dealerLow=z=>`<span>ຍອດສັ່ງຂັ້ນຕ່ຳ</span> <b>${fmtIn(sdDealer.min,'THB')}</b> — <a href="cart.html" style="text-decoration:underline">ກັບໄປກະຕ່າ</a>`;
+let dealerSet=false;
+function dealerUi(t,wait){
+  const b=$('placeBtn'), m=$('stockMsg');
+  if(wait){ b.disabled=true; if(sdDealer.err){ m.hidden=false; m.innerHTML=DT[sdDealer.err]||DT.ERROR; if(sdDealer.err!=='SESSION_EXPIRED') b.disabled=false; } return; }
+  if(!t.dl) { if(b.dataset.dl){ b.disabled=false; delete b.dataset.dl; } return; }
+  b.dataset.dl='1'; b.disabled=t.dl.bad||t.dl.short>0;
+  if(b.disabled){ m.hidden=false; m.innerHTML=t.dl.bad?DT.OUT_OF_STOCK:dealerLow(t.dl); }
+  if(dealerSet) return; dealerSet=true;
+  $('loginHint').innerHTML='<b>ຕົວແທນ — ໃຊ້ລາຄາສົ່ງ</b>';
+  ['name','phone'].forEach(k=>{ if($(k).value.trim()) $(k).readOnly=true; });   // ບິນຂາຍສົ່ງໃຊ້ຊື່ ແລະ ເບີຂອງບັນຊີ
+  const s=document.querySelector('[name=del][value="ສົ່ງໃນວຽງຈັນ"]').closest('.choice'); s.querySelector('b').textContent='ຈັດສົ່ງໃຫ້ຮ້ານທ່ານ (ທຸກແຂວງ)'; $('addr').placeholder='ບ້ານ, ເມືອງ, ແຂວງ, ຂົນສົ່ງທີ່ຕ້ອງການ'; payRule();
+}
+/* ເງື່ອນໄຂ "ຈ່າຍກ່ອນສົ່ງຂອງ": ຖ້າໃຫ້ຈັດສົ່ງ ຕ້ອງໂອນກ່ອນ · ມາຮັບເອງ ຈ່າຍທີ່ຮ້ານໄດ້ */
+function payRule(){
+  if(!sdDealer.on) return; const shop=document.querySelector('[name=pay][value="ຈ່າຍທີ່ຮ້ານ"]'), no=sdDealer.terms==='prepay'&&document.querySelector('[name=del]:checked').value!=='ຮັບທີ່ຮ້ານ';
+  shop.closest('.choice').style.display=no?'none':''; if(no&&shop.checked) document.querySelector('[name=pay]').checked=true;
+}
+document.addEventListener('dealerprice',renderSum);
 function shipTxt(){ const el=$('shipTxt'); if(el) el.textContent=document.querySelector('[name=del]:checked').value==='ຮັບທີ່ຮ້ານ'?'ຟຣີ':'ແຈ້ງພາຍຫຼັງ'; }
-document.querySelectorAll('[name=del]').forEach(r=>r.onchange=()=>{ $('addrBox').hidden=document.querySelector('[name=del]:checked').value==='ຮັບທີ່ຮ້ານ'; shipTxt(); });
+document.querySelectorAll('[name=del]').forEach(r=>r.onchange=()=>{ $('addrBox').hidden=document.querySelector('[name=del]:checked').value==='ຮັບທີ່ຮ້ານ'; shipTxt(); payRule(); });
 
 if(coupon&&RW_RE.test(coupon)) rwLoad(coupon).then(renderSum).catch(e=>{ if(e.code==='CODE_INVALID'){ coupon=null; try{ sessionStorage.removeItem('sd_coupon'); }catch(_){} } });
 try{ const u=JSON.parse(sessionStorage.getItem('sd_user')||'null'); if(u){ $('name').value=u.name||''; $('phone').value=u.phone||''; $('email').value=u.email||''; $('loginHint').textContent='ເຂົ້າສູ່ລະບົບແລ້ວ — ຄຳສັ່ງຊື້ນີ້ຈະໄດ້ແຕ້ມສະສົມ'; } }catch(_){}
@@ -460,8 +487,17 @@ async function placeOrder(){
   btn.disabled=true; btn.textContent='ກຳລັງກວດສະຕັອກ...'; msg.hidden=true;
   const cart=getCart(), nrm=cart.filter(i=>!i.consign), con=cart.filter(i=>i.consign);
   const fail=(h)=>{ msg.hidden=false; msg.innerHTML=h; btn.disabled=false; btn.textContent='ຢືນຢັນຄຳສັ່ງຊື້'; };
+  // ຕົວແທນ: ດຶງລາຄາສົ່ງລ່າສຸດກ່ອນບັນທຶກ — ຍອດປ່ຽນຈາກທີ່ເຫັນ = ໃຫ້ກວດກ່ອນ
+  if(nrm.length&&sdDealer.user&&!sdDealer.retail){
+    const was=sdDealer.on, seen=totals().totalN;
+    await sdDealer.load();
+    if(sdDealer.wait()){ btn.textContent='ຢືນຢັນຄຳສັ່ງຊື້'; renderSum(); return; }
+    if(was!==sdDealer.on||(sdDealer.on&&Math.abs(totals().totalN-seen)>0.01)){ fail(sdDealer.on?DT.PRICE_CHANGED:DT.OFF); renderSum(); return; }
+    if(sdDealer.on){ const z=totals().dl; if(z.bad||z.short>0){ btn.textContent='ຢືນຢັນຄຳສັ່ງຊື້'; renderSum(); return; } btn.disabled=true; msg.hidden=true; }
+  }
+  const dealer=sdDealer.on&&nrm.length>0;
   try{
-    if(nrm.length){
+    if(nrm.length&&!dealer){
       const r=await fetch(`${API_URL}?action=checkStock&secret=${API_SECRET}&skus=${nrm.map(i=>encodeURIComponent(i.sku)).join(',')}`);
       const j=await r.json(); const list=j.stock||j.data?.stock||j.data||[]; const m={}; (Array.isArray(list)?list:[]).forEach(s=>m[s.sku]=Number(s.stock));
       const short=nrm.filter(i=>m[i.sku]!=null && m[i.sku]<i.qty);
@@ -487,6 +523,10 @@ async function placeOrder(){
     const reqId = 'WEB-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));
     const refs = cons ? 'ຄູ່ກັບອໍເດີຝາກຂາຍ '+cons.orders.map(o=>o.id).join(', ') : '';
     try{
+      if(dealer){
+        const r=await sdDealer.order({expected:t.totalN, address:ship?$('addr').value.trim():'ຮັບທີ່ຮ້ານ', note:['ຊຳລະ: '+pay,$('notes').value.trim(),refs].filter(Boolean).join(' | ').slice(0,300)});
+        bill=r.bill; t.totalN=Number(r.total);
+      }else{
       if(t.d&&RW_RE.test(coupon)) await rwPost('hold',{code:coupon,phone:$('phone').value.trim(),request:reqId});
       const res=await apiPost('createSale',{ request_id:reqId,
         items: nrm.map(i=>({sku:i.sku,name:i.name,qty:i.qty,price_thb:couponPrice(i)})),
@@ -495,16 +535,22 @@ async function placeOrder(){
         currency, coupon: t.d ? coupon : '', notes:[$('notes').value.trim(), coupon&&t.d?'ລະຫັດສ່ວນຫຼຸດ: '+coupon:'', refs].filter(Boolean).join(' | ')
       });
       bill=res.bill_id;
-      try{ sdCreator.attach(reqId); }catch(_){}   // ລິ້ງ Creator (POS 178) — ບໍ່ລໍຖ້າ ບໍ່ມີຜົນກັບການສັ່ງຊື້
+      }
+      if(!dealer) try{ sdCreator.attach(reqId); }catch(_){}   // ລິ້ງ Creator (POS 178) — ບໍ່ລໍຖ້າ ບໍ່ມີຜົນກັບການສັ່ງຊື້
     }catch(e){
       if(cons){ try{ await cwPost('guest_cancel',{phone:$('phone').value.trim(),orders:cons.orders.map(o=>o.id)}); }catch(_){ /* ແອດມິນຈະເຫັນງານຄ້າງ ແລະ ລະບົບປ່ອຍເອງໃນ 48 ຊມ. */ } }
+      if(dealer){
+        const c=e.code; if(c==='NOT_DEALER'||c==='WHOLESALE_OFF') sdDealer.off(); else await sdDealer.load();
+        renderSum(); if(sdDealer.on&&(totals().dl.bad||totals().dl.short>0)) { btn.textContent='ຢືນຢັນຄຳສັ່ງຊື້'; return; }
+        return fail(c==='NOT_DEALER'||c==='WHOLESALE_OFF'?DT.OFF:c==='OUT_OF_STOCK'||c==='ITEM_GONE'?DT.OUT_OF_STOCK:c==='PRICE_CHANGED'||c==='SESSION_EXPIRED'?DT[c]:DT.ORDER);
+      }
       if(e.code==='PHONE_MISMATCH') return fail('ໂຄ້ດນີ້ໃຊ້ໄດ້ກັບເບີໂທທີ່ສະໝັກສະມາຊິກເທົ່ານັ້ນ — ກະລຸນາໃສ່ເບີທີ່ສະໝັກ ຫຼື <a href="cart.html" style="text-decoration:underline">ລຶບໂຄ້ດໃນກະຕ່າ</a>');
       if(e.code==='CODE_INVALID') return fail('ໂຄ້ດນີ້ໃຊ້ໄປແລ້ວ ຫຼື ໝົດອາຍຸ — <a href="cart.html" style="text-decoration:underline">ລຶບໂຄ້ດໃນກະຕ່າ</a>');
       return fail(`ບັນທຶກຄຳສັ່ງຊື້ບໍ່ສຳເລັດ (${e.message}). ${cons?'ຍົກເລີກການລັອກສິນຄ້າຝາກຂາຍໃຫ້ແລ້ວ. ':''}ລອງອີກຄັ້ງ ຫຼື <a data-shop="whatsapp" style="text-decoration:underline">ສົ່ງ WhatsApp ຫາຮ້ານ</a>`);
     }
   }
   if (window.sdTrack) sdTrack('purchase', { value: getCart().reduce((s,i)=>s+(+i.price||0)*(i.qty||1),0) });
-  setCart([]); try{sessionStorage.removeItem('sd_coupon');}catch(_){}
+  finished=true; setCart([]); try{sessionStorage.removeItem('sd_coupon');}catch(_){}
   showDone(bill,pay,t.totalN,cons,t);
 }
 function consignCard(cons,t){
@@ -535,7 +581,7 @@ function showDoneNormal(bill,pay,total){
    <a class="btn btn-black" href="index.html">ກັບໜ້າຫຼັກ</a> <a class="btn btn-line" href="account.html" style="margin-left:8px">ເບິ່ງປະຫວັດການສັ່ງຊື້</a></div>`;
 }
 document.addEventListener('currencychange',renderSum);
-renderSum();
+renderSum(); sdDealer.load();
 
 </script>
 </body>

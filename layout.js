@@ -373,6 +373,50 @@ function sdAddConsign(it){
     category: it.kind === 'bike' ? 'ລົດຖີບມືສອງ' : 'ອາໄຫຼ່/ອຸປະກອນມືສອງ', consign: true, grade: it.grade || '' });
   setCart(c); return 'ok';
 }
+/* ── ຕົວແທນຂາຍສົ່ງ (POS 181): ໃຊ້ກະຕ່າດຽວກັບລູກຄ້າທົ່ວໄປ — ກະຕ່າ ແລະ ໜ້າສັ່ງຊື້ ດຶງລາຄາສົ່ງຈາກເຊີບເວີທຸກຄັ້ງ
+   ບໍ່ເກັບລາຄາສົ່ງໄວ້ໃນເຄື່ອງ · ລູກຄ້າທົ່ວໄປໄດ້ຄຳຕອບ dealer:false ແລະ ໃຊ້ໜ້າເດີມທຸກຢ່າງ ── */
+const sdDealer = (function(){
+  const KEY = 'sd_dealer', RK = 'sd_dealer_req', API = 'https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/dealer-web';
+  const user = (() => { try { const u = JSON.parse(sessionStorage.getItem('sd_user') || 'null'); return u && u.token ? u : null; } catch (_) { return null; } })();
+  const get = k => { try { return sessionStorage.getItem(k); } catch (_) { return null; } }, put = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (_) {} };
+  const goods = () => getCart().filter(i => !i.consign).map(i => ({ sku: i.sku, qty: i.qty || 1 }));
+  const D = { on: false, known: !!user && get(KEY) === user.token, err: '', q: {}, min: 0, terms: '', user };
+  let seq = 0;
+  D.post = async (op, body) => {
+    let r, j;
+    try { r = await fetch(API + '?op=' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: user.token }, body)) }); j = await r.json(); }
+    catch (_) { throw { code: 'ERROR' }; }
+    if (!r.ok || !j.ok) throw { code: j.code || 'ERROR', detail: j.detail || '' };
+    return j;
+  };
+  const off = () => { D.on = D.known = false; D.q = {}; put(KEY, null); };
+  D.load = async () => {
+    const items = goods(), n = ++seq;
+    if (!user || D.retail || !items.length) return;
+    try {
+      const j = await D.post('quote', { items }); if (n !== seq) return;
+      D.err = '';
+      if (!j.dealer) off();
+      else { D.q = {}; j.items.forEach(x => { D.q[x.sku] = x; }); D.min = Number(j.minOrder || 0); D.terms = j.paymentTerms; D.on = D.known = true; put(KEY, user.token); }
+    } catch (e) { if (n !== seq) return; D.on = false; D.err = D.known ? e.code : ''; }   // ບໍ່ແມ່ນຕົວແທນ → ເຊີບເວີຂັດຂ້ອງບໍ່ກະທົບການຊື້ປົກກະຕິ
+    document.dispatchEvent(new Event('dealerprice'));
+  };
+  D.wait = () => D.known && !D.on && !D.retail;   // ຮູ້ວ່າເປັນຕົວແທນ ແຕ່ຍັງບໍ່ໄດ້ລາຄາ → ຫ້າມສັ່ງ
+  D.line = i => { const q = D.q[i.sku]; if (!q) return { price: i.price, retail: i.price, stock: null, pending: true }; return q.gone ? { price: 0, retail: 0, gone: true } : q; };
+  D.sum = list => {
+    let retail = 0, total = 0, bad = false;
+    list.forEach(i => { const q = D.line(i); retail += Math.round(q.retail * i.qty * 100); total += Math.round(q.price * i.qty * 100); if (q.gone || q.pending || (q.stock != null && q.stock < i.qty)) bad = true; });
+    retail /= 100; total /= 100; return { retail, total, off: Math.round((retail - total) * 100) / 100, bad, short: Math.max(0, D.min - total) };
+  };
+  /* ລະຫັດຄຳສັ່ງຄືເກົ່າຈົນກວ່າກະຕ່າຈະປ່ຽນ ຫຼື ສັ່ງສຳເລັດ → ເນັດຫຼຸດແລ້ວກົດຊ້ຳ ບໍ່ເກີດບິນຊ້ຳ */
+  D.order = async p => {
+    const items = goods(), sig = JSON.stringify(items); let k = null; try { k = JSON.parse(get(RK) || 'null'); } catch (_) {}
+    if (!k || k.sig !== sig) { k = { sig, id: Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('') }; put(RK, JSON.stringify(k)); }
+    const r = await D.post('order', Object.assign({ request: k.id, items }, p)); put(RK, null); return r;
+  };
+  D.off = off;
+  return D;
+})();
 function updateCartCount(){ const el=document.getElementById('cartCount'); if(el) el.textContent=getCart().reduce((s,i)=>s+(i.qty||1),0); }
 function fmtIn(thb, c){
   if (thb == null || thb === '' || isNaN(thb)) return '';

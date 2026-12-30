@@ -802,7 +802,7 @@ async function loadDealer(){
   try{
     const r=await fetch('https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/dealer-web?op=me',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:user.token})});
     const j=await r.json(); if(!r.ok||!j.ok||!j.open) return;
-    const T={approved:{lo:'ສັ່ງຊື້ລາຄາສົ່ງ',th:'สั่งซื้อราคาส่ง',en:'Order at wholesale prices'},none:{lo:'ຂໍເປັນຕົວແທນ',th:'ขอเป็นตัวแทน',en:'Apply to be a dealer'}}, L=T[j.status]||{lo:'ສະຖານະຕົວແທນ',th:'สถานะตัวแทน',en:'Dealer status'};
+    const T={approved:{lo:'ອໍເດີຂາຍສົ່ງ',th:'ออเดอร์ขายส่ง',en:'Wholesale orders'},none:{lo:'ຂໍເປັນຕົວແທນ',th:'ขอเป็นตัวแทน',en:'Apply to be a dealer'}}, L=T[j.status]||{lo:'ສະຖານະຕົວແທນ',th:'สถานะตัวแทน',en:'Dealer status'};
     const b=$('dealerBtn'), set=()=>{ b.textContent=L[sdLang()]||L.lo; }; set(); b.style.display='inline-flex'; document.addEventListener('langchange',set);
   }catch(_){}
 }
