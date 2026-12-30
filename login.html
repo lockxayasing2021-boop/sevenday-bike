@@ -326,6 +326,11 @@ main.wrap{padding-top:8px}
 .side li::before{content:'✓';font-weight:800}
 .msg{padding:12px 14px;font-size:14px;margin-bottom:14px;border-left:4px solid #000;background:var(--grey-100)}
 .reg{display:none}.reg.on{display:block}
+.kind[hidden]{display:none}.kind:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.kind button{border:1px solid #555;padding:14px 12px;text-align:left;line-height:1.35}
+.kind button b{display:block;font-size:15px}.kind button small{color:#BDBDBD;font-size:13px}
+.kind button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}.kind button[aria-pressed=true] small{color:#444}
+.cr-ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5}.cr-ok input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:#fff}
 @media (max-width:860px){.auth{grid-template-columns:1fr;gap:28px}}
 
 </style>
@@ -359,11 +364,14 @@ main.wrap{padding-top:8px}
       <div class="reg" id="regForm">
         <h2>ສ້າງບັນຊີໃໝ່</h2><p style="color:#BDBDBD;margin-bottom:18px">ເຄີຍເປັນສະມາຊິກທີ່ຮ້ານ? ຕິດຕໍ່ຮ້ານເພື່ອເປີດບັນຊີອອນລາຍ ແລະ ຮັບແຕ້ມເດີມ</p>
         <div class="msg" id="rMsg" hidden style="color:#000"></div>
+        <div class="kind" id="kind" role="group" translate="no" hidden><button type="button" data-kind="user" aria-pressed="true"></button><button type="button" data-kind="creator" aria-pressed="false"></button></div>
         <form class="stack" onsubmit="doReg(event)">
           <div class="field"><label for="rName">ຊື່ ແລະ ນາມສະກຸນ</label><input id="rName" autocomplete="name" required></div>
           <div class="field"><label for="rPhone">ເບີໂທ</label><input id="rPhone" type="tel" autocomplete="tel" placeholder="020XXXXXXXX" required></div>
           <div class="field"><label for="rEmail">ອີເມວ</label><input id="rEmail" type="email" autocomplete="email" required></div>
           <div class="field"><label for="rPass">ລະຫັດຜ່ານ (6 ໂຕຂຶ້ນໄປ)</label><input id="rPass" type="password" minlength="6" autocomplete="new-password" required></div>
+          <div id="crBox" translate="no" hidden><div class="field"><label for="rLink" id="crLinkL"></label><input id="rLink" type="url" inputmode="url" placeholder="https://www.tiktok.com/@yourname"></div>
+            <label class="cr-ok" style="margin-top:14px"><input type="checkbox" id="rOk"><span id="crOkL"></span></label></div>
           <button class="btn btn-white" style="border-radius:0;height:52px" id="rBtn">ສ້າງບັນຊີ</button>
         </form>
       </div>
@@ -402,7 +410,7 @@ function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທ
 <script>
 
 const $=id=>document.getElementById(id);
-if(sessionStorage.getItem('sd_user')) location.replace('account.html');
+if(sessionStorage.getItem('sd_user')) location.replace(location.hash==='#creator'?'creator.html':'account.html');
 function showReg(){ $('regIntro').hidden=true; $('regForm').classList.add('on'); $('rName').focus(); }
 if(location.hash==='#register') showReg();
 function say(id,t){ $(id).hidden=false; $(id).textContent=t; }
@@ -411,7 +419,7 @@ async function doLogin(e){
   try{
     const d=await apiPost('loginCustomer',{email:$('lEmail').value.trim(),password:$('lPass').value});
     if(!d.ok) throw new Error(d.error||'ເຂົ້າສູ່ລະບົບບໍ່ສຳເລັດ');
-    sessionStorage.setItem('sd_user',JSON.stringify(d)); location.href='account.html';
+    sessionStorage.setItem('sd_user',JSON.stringify(d)); location.href=location.hash==='#creator'?'creator.html':'account.html';
   }catch(err){ say('lMsg',err.message); b.disabled=false; b.textContent='ເຂົ້າສູ່ລະບົບ'; }
 }
 // ກາດຂູດສະມາຊິກໃໝ່ (POS 163): ຖາມວ່າມີກາດບໍ ບໍ່ເກີນ 6 ວິນາທີ — ຜິດພາດ = ໄປໜ້າບັນຊີຕາມປົກກະຕິ
@@ -422,12 +430,36 @@ async function hasGift(token){
     const j=await r.json(); return !!(r.ok&&j.ok&&j.card);
   }catch(_){ return false; }
 }
+/* ── ປະເພດບັນຊີ: ລູກຄ້າທົ່ວໄປ / ສ້າງລາຍໄດ້ກັບ Sevenday (POS 178) — ຕົວເລືອກຂຶ້ນສະເພາະຕອນຮ້ານເປີດຮັບສະໝັກ ── */
+let kind='user', crInfo=null;
+const CR_LINK=/^https:\/\/([a-z0-9-]+\.)*(tiktok\.com|facebook\.com|fb\.com|fb\.watch|youtube\.com|youtu\.be|instagram\.com)\/[^\s<>"'\\]+$/i;
+const CR_T={
+  user:{lo:['ລູກຄ້າທົ່ວໄປ','ຊື້ສິນຄ້າ ສະສົມແຕ້ມ'],th:['ลูกค้าทั่วไป','ซื้อสินค้า สะสมแต้ม'],en:['Customer','Shop and collect points']},
+  creator:{lo:['ສ້າງລາຍໄດ້ກັບ Sevenday','ເຮັດວິດີໂອ ແນະນຳສິນຄ້າ ໄດ້ຄ່າຄອມ'],th:['สร้างรายได้กับ Sevenday','ทำวิดีโอแนะนำสินค้า ได้ค่าคอม'],en:['Earn with Sevenday','Recommend products, earn commission']},
+  link:{lo:'ລິ້ງຊ່ອງຂອງທ່ານ (TikTok, Facebook, YouTube ຫຼື Instagram)',th:'ลิงก์ช่องของคุณ (TikTok, Facebook, YouTube หรือ Instagram)',en:'Link to your channel (TikTok, Facebook, YouTube or Instagram)'},
+  ok:{lo:'ຂ້ອຍຍອມຮັບເງື່ອນໄຂ: ບອກຜູ້ຊົມວ່າລິ້ງນີ້ໄດ້ຄ່າຄອມ, ບໍ່ສັ່ງຊື້ຜ່ານລິ້ງຂອງຕົນເອງ, ຮ້ານກວດ ແລະ ອະນຸມັດກ່ອນ',th:'ฉันยอมรับเงื่อนไข: บอกผู้ชมว่าลิงก์นี้ได้ค่าคอม ไม่สั่งซื้อผ่านลิงก์ของตัวเอง ร้านตรวจและอนุมัติก่อน',en:'I agree: I\'ll tell viewers the link earns commission, I won\'t order through my own link, and the shop reviews my application first'},
+  badLink:{lo:'ໃສ່ລິ້ງຊ່ອງທີ່ຂຶ້ນຕົ້ນດ້ວຍ https:// ຈາກ TikTok, Facebook, YouTube ຫຼື Instagram',th:'ใส่ลิงก์ช่องที่ขึ้นต้นด้วย https:// จาก TikTok, Facebook, YouTube หรือ Instagram',en:'Enter a link starting with https:// from TikTok, Facebook, YouTube or Instagram'},
+  needOk:{lo:'ກະລຸນາຕິກຍອມຮັບເງື່ອນໄຂກ່ອນ',th:'กรุณาติ๊กยอมรับเงื่อนไขก่อน',en:'Please accept the terms first'} };
+const crT=k=>CR_T[k][sdLang()]||CR_T[k].lo;
+function crDraw(){
+  if(!crInfo) return; $('kind').hidden=false; $('crBox').hidden=kind!=='creator'; $('crLinkL').textContent=crT('link'); $('crOkL').textContent=crT('ok');
+  document.querySelectorAll('[data-kind]').forEach(b=>{ const t=crT(b.dataset.kind); b.innerHTML='<b></b><small></small>'; b.firstChild.textContent=t[0]; b.lastChild.textContent=t[1]; b.setAttribute('aria-pressed',b.dataset.kind===kind); });
+}
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{ kind=b.dataset.kind; crDraw(); });
+document.addEventListener('langchange',crDraw);
+fetch(SD_CR_API+'?op=info',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(j=>{ if(j.ok&&j.open){ crInfo=j; if(location.hash==='#creator'){ kind='creator'; showReg(); } crDraw(); } }).catch(()=>{});
+// ບັນຊີສ້າງແລ້ວ → ສົ່ງໃບສະໝັກ Creator · ຖ້າບໍ່ສຳເລັດ ໄປສະໝັກຕໍ່ທີ່ໜ້າ creator.html
+async function crApply(token){
+  try{ await fetch(SD_CR_API+'?op=apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,links:[$('rLink').value.trim()],consent:true})}); }catch(_){}
+  return 'creator.html';
+}
 async function doReg(e){
   e.preventDefault(); $('rMsg').hidden=true; const b=$('rBtn'); b.disabled=true; b.textContent='ກຳລັງສ້າງບັນຊີ...';
   try{
+    if(kind==='creator'){ if(!CR_LINK.test($('rLink').value.trim())) throw new Error(crT('badLink')); if(!$('rOk').checked) throw new Error(crT('needOk')); }
     const d=await apiPost('registerCustomer',{name:$('rName').value.trim(),phone:$('rPhone').value.trim(),email:$('rEmail').value.trim(),password:$('rPass').value});
     if(!d.ok) throw new Error(d.error);
-    sessionStorage.setItem('sd_user',JSON.stringify(d)); location.href=(await hasGift(d.token))?'gift.html':'account.html';
+    sessionStorage.setItem('sd_user',JSON.stringify(d)); if(kind==='creator'){ location.href=await crApply(d.token); return; } location.href=(await hasGift(d.token))?'gift.html':'account.html';
   }catch(err){ say('rMsg',err.message); b.disabled=false; b.textContent='ສ້າງບັນຊີ'; }
 }
 

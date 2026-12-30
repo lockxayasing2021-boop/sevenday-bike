@@ -495,6 +495,7 @@ async function placeOrder(){
         currency, coupon: t.d ? coupon : '', notes:[$('notes').value.trim(), coupon&&t.d?'ລະຫັດສ່ວນຫຼຸດ: '+coupon:'', refs].filter(Boolean).join(' | ')
       });
       bill=res.bill_id;
+      try{ sdCreator.attach(reqId); }catch(_){}   // ລິ້ງ Creator (POS 178) — ບໍ່ລໍຖ້າ ບໍ່ມີຜົນກັບການສັ່ງຊື້
     }catch(e){
       if(cons){ try{ await cwPost('guest_cancel',{phone:$('phone').value.trim(),orders:cons.orders.map(o=>o.id)}); }catch(_){ /* ແອດມິນຈະເຫັນງານຄ້າງ ແລະ ລະບົບປ່ອຍເອງໃນ 48 ຊມ. */ } }
       if(e.code==='PHONE_MISMATCH') return fail('ໂຄ້ດນີ້ໃຊ້ໄດ້ກັບເບີໂທທີ່ສະໝັກສະມາຊິກເທົ່ານັ້ນ — ກະລຸນາໃສ່ເບີທີ່ສະໝັກ ຫຼື <a href="cart.html" style="text-decoration:underline">ລຶບໂຄ້ດໃນກະຕ່າ</a>');
