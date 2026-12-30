@@ -325,6 +325,7 @@ main.wrap{padding-top:8px}
 .side li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #333}
 .side li::before{content:'✓';font-weight:800}
 .msg{padding:12px 14px;font-size:14px;margin-bottom:14px;border-left:4px solid #000;background:var(--grey-100)}
+#rAsk[hidden]{display:none}
 .reg{display:none}.reg.on{display:block}
 .kind[hidden]{display:none}.kind:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
 .kind button{border:1px solid #555;padding:14px 12px;text-align:left;line-height:1.35}
@@ -364,6 +365,7 @@ main.wrap{padding-top:8px}
       <div class="reg" id="regForm">
         <h2>ສ້າງບັນຊີໃໝ່</h2><p style="color:#BDBDBD;margin-bottom:18px">ເຄີຍເປັນສະມາຊິກທີ່ຮ້ານ? ຕິດຕໍ່ຮ້ານເພື່ອເປີດບັນຊີອອນລາຍ ແລະ ຮັບແຕ້ມເດີມ</p>
         <div class="msg" id="rMsg" hidden style="color:#000"></div>
+        <a class="btn btn-white" id="rAsk" target="_blank" rel="noopener" translate="no" style="border-radius:0;margin:0 0 18px" hidden></a>
         <div class="kind" id="kind" role="group" translate="no" hidden><button type="button" data-kind="user" aria-pressed="true"></button><button type="button" data-kind="creator" aria-pressed="false"></button></div>
         <form class="stack" onsubmit="doReg(event)">
           <div class="field"><label for="rName">ຊື່ ແລະ ນາມສະກຸນ</label><input id="rName" autocomplete="name" required></div>
@@ -453,14 +455,22 @@ async function crApply(token){
   try{ await fetch(SD_CR_API+'?op=apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,links:[$('rLink').value.trim()],consent:true})}); }catch(_){}
   return 'creator.html';
 }
+const ASK_T={
+  msg:{lo:'ເບີນີ້ເປັນສະມາຊິກຮ້ານແລ້ວ. ທັກຮ້ານຈາກເບີນີ້ ຮ້ານຈະສົ່ງລິ້ງໃຫ້ຕັ້ງລະຫັດຜ່ານ ແຕ້ມ ແລະ ປະຫວັດເດີມຢູ່ຄົບ',th:'เบอร์นี้เป็นสมาชิกร้านแล้ว ทักร้านจากเบอร์นี้ ร้านจะส่งลิงก์ให้ตั้งรหัสผ่าน แต้มและประวัติเดิมอยู่ครบ',en:'This number is already a shop member. Message us from it and we\'ll send a link to set your password. Your points and history are kept.'},
+  btn:{lo:'ຂໍລິ້ງທາງ WhatsApp',th:'ขอลิงก์ทาง WhatsApp',en:'Ask for the link on WhatsApp'} };
+const askT=k=>ASK_T[k][sdLang()]||ASK_T[k].lo;
 async function doReg(e){
-  e.preventDefault(); $('rMsg').hidden=true; const b=$('rBtn'); b.disabled=true; b.textContent='ກຳລັງສ້າງບັນຊີ...';
+  e.preventDefault(); $('rMsg').hidden=true; $('rAsk').hidden=true; const b=$('rBtn'); b.disabled=true; b.textContent='ກຳລັງສ້າງບັນຊີ...';
   try{
     if(kind==='creator'){ if(!CR_LINK.test($('rLink').value.trim())) throw new Error(crT('badLink')); if(!$('rOk').checked) throw new Error(crT('needOk')); }
     const d=await apiPost('registerCustomer',{name:$('rName').value.trim(),phone:$('rPhone').value.trim(),email:$('rEmail').value.trim(),password:$('rPass').value});
     if(!d.ok) throw new Error(d.error);
     sessionStorage.setItem('sd_user',JSON.stringify(d)); if(kind==='creator'){ location.href=await crApply(d.token); return; } location.href=(await hasGift(d.token))?'gift.html':'account.html';
-  }catch(err){ say('rMsg',err.message); b.disabled=false; b.textContent='ສ້າງບັນຊີ'; }
+  }catch(err){
+    // ເບີມີໃນລະບົບຮ້ານແລ້ວ → ຂໍລິ້ງເປີດບັນຊີຈາກຮ້ານ (POS 180)
+    const old=err.message.startsWith('ເບີໂທນີ້ມີໃນລະບົບ'); say('rMsg',old?askT('msg'):err.message); $('rMsg').translate=!old; $('rAsk').hidden=!old;
+    if(old){ $('rAsk').textContent=askT('btn'); $('rAsk').href='https://wa.me/8562098844344?text='+encodeURIComponent('ສະບາຍດີ ຂ້ອຍເປັນສະມາຊິກຮ້ານແລ້ວ ຂໍລິ້ງເປີດບັນຊີເວັບ ເບີ '+$('rPhone').value.trim()); }
+    $('rMsg').scrollIntoView({block:'center'}); b.disabled=false; b.textContent='ສ້າງບັນຊີ'; }
 }
 
 </script>
