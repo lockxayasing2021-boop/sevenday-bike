@@ -297,7 +297,7 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 <main class="wrap dw" id="dw" translate="no"></main>
 
 <script src="i18n.js"></script>
-<script src="layout.js?v=181"></script>
+<script src="layout.js?v=187"></script>
 <script>
 /* ໜ້າຕົວແທນ: ສະໝັກ, ສະຖານະ ແລະ ອໍເດີຂາຍສົ່ງ — Edge Function dealer-web (POS 175/181)
  * ການເລືອກຊື້ ແລະ ກະຕ່າ ໃຊ້ໜ້າຮ້ານດຽວກັບລູກຄ້າທົ່ວໄປ ລາຄາສົ່ງຂຶ້ນໃນ cart.html (sdDealer ໃນ layout.js) */
@@ -331,6 +331,8 @@ const TX = {
   NO_PROVINCE: { lo: 'ກະລຸນາເລືອກແຂວງ', th: 'กรุณาเลือกแขวง', en: 'Please choose a province' },
   NO_PHONE: { lo: 'ບັນຊີນີ້ບໍ່ມີເບີໂທ ກະລຸນາຕິດຕໍ່ຮ້ານ', th: 'บัญชีนี้ไม่มีเบอร์โทร กรุณาติดต่อร้าน', en: 'This account has no phone number. Please contact the shop' },
   shop: { lo: 'ເລືອກຊື້ສິນຄ້າ', th: 'เลือกซื้อสินค้า', en: 'Shop products' }, how: { lo: 'ເລືອກສິນຄ້າໜ້າຮ້ານຕາມປົກກະຕິ ລາຄາສົ່ງຈະຂຶ້ນໃນກະຕ່າ', th: 'เลือกสินค้าหน้าร้านตามปกติ ราคาส่งจะขึ้นในตะกร้า', en: 'Shop as usual. Wholesale prices show in your cart' },
+  tier: { lo: 'ລະດັບລາຄາຂອງທ່ານ', th: 'ระดับราคาของคุณ', en: 'Your price level' }, paid3: { lo: 'ຈ່າຍຄົບໃນ 3 ເດືອນ', th: 'จ่ายครบใน 3 เดือน', en: 'Paid in the last 3 months' }, bills: { lo: 'ບິນ', th: 'บิล', en: 'orders' },
+  nextT: { lo: 'ເພື່ອໄດ້ລາຄາ {t}: ຍັງຂາດ {x}', th: 'เพื่อได้ราคา {t}: ยังขาด {x}', en: 'To reach price {t}: {x} to go' }, nightly: { lo: 'ຄົບເກນແລ້ວ ລະບົບຈະເລື່ອນລະດັບໃຫ້ຄືນນີ້', th: 'ครบเกณฑ์แล้ว ระบบจะเลื่อนระดับให้คืนนี้', en: 'Target reached. Your level updates tonight' },
   tOrd: { lo: 'ອໍເດີຂາຍສົ່ງ', th: 'ออเดอร์ขายส่ง', en: 'Wholesale orders' }
 };
 const tx = k => (TX[k] || {})[sdLang()] || (TX[k] || {}).lo || '';
@@ -353,6 +355,12 @@ async function load() {
 const box = (h, p, x) => '<div class="dw-box"><h2>' + esc(tx(h)) + '</h2><p>' + esc(tx(p)) + '</p>' + (x || '') + (S.err ? '<p class="dw-err" role="alert">' + esc(S.err) + '</p>' : '') + '</div>';
 const order = o => '<article class="dw-ord"><header><div><b>' + esc(o.bill) + '</b><span class="dw-st">' + esc(tx(o.status)) + '</span><br><small>' + new Date(o.date).toLocaleDateString('en-GB') + '</small></div><div class="dw-p">' + baht(o.total) + '</div></header>' +
   '<ul>' + o.items.map(i => '<li>' + esc(i.name) + ' × ' + Number(i.qty) + ' · ' + baht(i.price) + '</li>').join('') + '</ul>' + (o.status === 'cancelled' ? '' : '<p style="margin-top:8px"><b>' + (o.due > 0.01 ? esc(tx('due')) + ' ' + baht(o.due) : esc(tx('paid'))) + '</b></p>') + '</article>';
+// ລະດັບລາຄາ A/B/C (POS 187)
+function level(m) {
+  if (!m.myTier) return '';
+  const g = m.progress || {}, n = g.next, left = n ? [n.bills - g.bills > 0 ? (n.bills - g.bills) + ' ' + tx('bills') : '', n.total - g.total > 0 ? baht(n.total - g.total) : ''].filter(Boolean).join(' · ') : '';
+  return '<div style="margin-bottom:10px">' + esc(tx('tier')) + ' <b>' + esc(m.myTier) + '</b><br><small>' + esc(tx('paid3')) + ' ' + Number(g.bills || 0) + ' ' + esc(tx('bills')) + ' · ' + baht(g.total) + (n ? '<br>' + esc(left ? tx('nextT').replace('{t}', n.tier).replace('{x}', left) : tx('nightly')) : '') + '</small></div>';
+}
 function draw() {
   $('dwBack').textContent = tx('back'); $('dwH1').textContent = tx('h1'); document.title = tx('h1') + ' — Sevenday Bike';
   const M = $('dw'), m = S.me;
@@ -363,7 +371,7 @@ function draw() {
   if (m.status !== 'approved') {
     M.innerHTML = box('reqH', 'reqP', '<form id="dwR" style="display:flex;flex-direction:column;gap:14px"><label>' + esc(tx('prov')) + '<select name="province" required><option value="">' + esc(tx('pick')) + '</option>' + PROV.map(p => '<option>' + p + '</option>').join('') + '</select></label><button class="btn btn-black"' + (S.busy ? ' disabled' : '') + '>' + esc(tx('reqB')) + '</button></form>'); return;
   }
-  M.innerHTML = (m.open ? '<div class="dw-info">' + esc(tx('min')) + ' <b>' + baht(m.minOrder) + '</b> · ' + esc(tx(m.paymentTerms)) + '<p style="margin:8px 0 14px">' + esc(tx('how')) + '</p><a class="btn btn-black" href="catalogue.html">' + esc(tx('shop')) + '</a></div>' : box('closedH', 'closedP')) +
+  M.innerHTML = (m.open ? '<div class="dw-info">' + level(m) + esc(tx('min')) + ' <b>' + baht(m.minOrder) + '</b> · ' + esc(tx(m.paymentTerms)) + '<p style="margin:8px 0 14px">' + esc(tx('how')) + '</p><a class="btn btn-black" href="catalogue.html">' + esc(tx('shop')) + '</a></div>' : box('closedH', 'closedP')) +
     '<h2 style="font-size:22px;font-weight:800;margin:28px 0 4px">' + esc(tx('tOrd')) + '</h2>' + (S.orders.length ? S.orders.map(order).join('') : '<div class="dw-empty">' + esc(tx('ordNone')) + '</div>');
 }
 $('dw').addEventListener('click', e => { if (e.target.closest('[data-retry]')) load(); });

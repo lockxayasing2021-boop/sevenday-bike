@@ -938,6 +938,7 @@ window.SD_DICT = (function(){ const R = {
 "ຮັບຈຳນວນ {0} ຄົນ":["รับจำนวน {0} คน","Limited to {0} riders"],
 "ລາຄາສົ່ງ":["ราคาส่ง","Wholesale"],
 "ສິນຄ້າທົ່ວໄປ":["สินค้าทั่วไป","Shop items"],
+"ລາຄາ A: ຍັງຂາດ":["ราคา A: ยังขาด","Price A: still needed"],
 "ສ່ວນຫຼຸດຕົວແທນ":["ส่วนลดตัวแทน","Dealer discount"],
 "ຕົວແທນ — ໃຊ້ລາຄາສົ່ງ":["ตัวแทน — ใช้ราคาส่ง","Dealer — wholesale prices"],
 "ຍອດສັ່ງຂັ້ນຕ່ຳ":["ยอดสั่งขั้นต่ำ","Minimum order"],

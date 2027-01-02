@@ -397,7 +397,7 @@ const sdDealer = (function(){
       const j = await D.post('quote', { items }); if (n !== seq) return;
       D.err = '';
       if (!j.dealer) off();
-      else { D.q = {}; j.items.forEach(x => { D.q[x.sku] = x; }); D.min = Number(j.minOrder || 0); D.terms = j.paymentTerms; D.on = D.known = true; put(KEY, user.token); }
+      else { D.q = {}; j.items.forEach(x => { D.q[x.sku] = x; }); D.min = Number(j.minOrder || 0); D.terms = j.paymentTerms; D.tier = j.tier || ''; D.lotLeft = j.lotMin && j.tier !== 'A' ? Math.max(0, j.lotMin - j.lotNow) : 0; D.on = D.known = true; put(KEY, user.token); }
     } catch (e) { if (n !== seq) return; D.on = false; D.err = D.known ? e.code : ''; }   // ບໍ່ແມ່ນຕົວແທນ → ເຊີບເວີຂັດຂ້ອງບໍ່ກະທົບການຊື້ປົກກະຕິ
     document.dispatchEvent(new Event('dealerprice'));
   };
