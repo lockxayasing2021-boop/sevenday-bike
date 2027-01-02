@@ -442,10 +442,14 @@ const CR_T={
   ok:{lo:'ຂ້ອຍຍອມຮັບເງື່ອນໄຂ: ບອກຜູ້ຊົມວ່າລິ້ງນີ້ໄດ້ຄ່າຄອມ, ບໍ່ສັ່ງຊື້ຜ່ານລິ້ງຂອງຕົນເອງ, ຮ້ານກວດ ແລະ ອະນຸມັດກ່ອນ',th:'ฉันยอมรับเงื่อนไข: บอกผู้ชมว่าลิงก์นี้ได้ค่าคอม ไม่สั่งซื้อผ่านลิงก์ของตัวเอง ร้านตรวจและอนุมัติก่อน',en:'I agree: I\'ll tell viewers the link earns commission, I won\'t order through my own link, and the shop reviews my application first'},
   badLink:{lo:'ໃສ່ລິ້ງຊ່ອງທີ່ຂຶ້ນຕົ້ນດ້ວຍ https:// ຈາກ TikTok, Facebook, YouTube ຫຼື Instagram',th:'ใส่ลิงก์ช่องที่ขึ้นต้นด้วย https:// จาก TikTok, Facebook, YouTube หรือ Instagram',en:'Enter a link starting with https:// from TikTok, Facebook, YouTube or Instagram'},
   needOk:{lo:'ກະລຸນາຕິກຍອມຮັບເງື່ອນໄຂກ່ອນ',th:'กรุณาติ๊กยอมรับเงื่อนไขก่อน',en:'Please accept the terms first'} };
+// ຄ່າຄອມສູງສຸດທີ່ຮ້ານປະກາດ (ຕົງກັບ UPTO ໃນ creator.html); ຍັງບໍ່ມີສິນຄ້າໄດ້ອັດຕານັ້ນແທ້ = ບອກວ່າກຳລັງທະຍອຍເພີ່ມ
+const CR_UPTO=5;
+const crUpto=()=>{ const r=Number(crInfo.upTo)||0, n=Math.max(CR_UPTO,r)+'%', soon=r<CR_UPTO;
+  return ({lo:'ສູງສຸດເຖິງ '+n+' ສະເພາະສິນຄ້າທີ່ຄັດເລືອກ'+(soon?' (ກຳລັງທະຍອຍເພີ່ມ)':''),th:'สูงสุดถึง '+n+' เฉพาะสินค้าที่คัดเลือก'+(soon?' (กำลังทยอยเพิ่ม)':''),en:' up to '+n+' on selected products'+(soon?' (being added soon)':'')})[sdLang()]||''; };
 const crT=k=>CR_T[k][sdLang()]||CR_T[k].lo;
 function crDraw(){
   if(!crInfo) return; $('kind').hidden=false; $('crBox').hidden=kind!=='creator'; $('crLinkL').textContent=crT('link'); $('crOkL').textContent=crT('ok');
-  document.querySelectorAll('[data-kind]').forEach(b=>{ const t=crT(b.dataset.kind); b.innerHTML='<b></b><small></small>'; b.firstChild.textContent=t[0]; b.lastChild.textContent=t[1].replace('{m}',crInfo.upTo?({lo:'ສູງສຸດເຖິງ ',th:'สูงสุดถึง ',en:' up to '}[sdLang()]||'ສູງສຸດເຖິງ ')+Number(crInfo.upTo)+'%':''); b.setAttribute('aria-pressed',b.dataset.kind===kind); });
+  document.querySelectorAll('[data-kind]').forEach(b=>{ const t=crT(b.dataset.kind); b.innerHTML='<b></b><small></small>'; b.firstChild.textContent=t[0]; b.lastChild.textContent=t[1].replace('{m}',crUpto()); b.setAttribute('aria-pressed',b.dataset.kind===kind); });
 }
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{ kind=b.dataset.kind; crDraw(); });
 document.addEventListener('langchange',crDraw);
