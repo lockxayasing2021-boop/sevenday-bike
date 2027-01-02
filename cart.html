@@ -374,8 +374,8 @@ main.wrap{padding-top:8px}
 
 
 
-<script src="i18n.js?v=181"></script>
-<script src="layout.js?v=181"></script>
+<script src="i18n.js?v=187"></script>
+<script src="layout.js?v=187"></script>
 <script>
 
 function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທະບຽນແລ້ວ — ຈະສົ່ງໂປຣໂມຊັນໃຫ້ທາງອີເມວ'); }
@@ -411,7 +411,7 @@ function dealerPrice(i){
 function dealerBar(z,hasN){
   if(sdDealer.wait()) return sdDealer.err?`<div class="dealer-bar" role="alert">${sdDealer.err==='SESSION_EXPIRED'?'<a href="login.html" style="text-decoration:underline;font-weight:700">ເຂົ້າສູ່ລະບົບໃໝ່ເພື່ອໃຊ້ລາຄາສົ່ງ</a>':'<button type="button" style="text-decoration:underline;font-weight:700" onclick="sdDealer.load()">ໂຫຼດລາຄາສົ່ງບໍ່ໄດ້ ກົດລອງໃໝ່</button>'}</div>`:'<div class="dealer-bar">ກຳລັງໂຫຼດລາຄາສົ່ງ...</div>';
   if(!sdDealer.on||!hasN) return '';
-  return `<div class="dealer-bar"><b>ຕົວແທນ — ໃຊ້ລາຄາສົ່ງ</b><br><span>ຍອດສັ່ງຂັ້ນຕ່ຳ</span> <b>${fmtIn(sdDealer.min,'THB')}</b>${z.short>0?` · <span>ຍັງຂາດ</span> <b>${fmtIn(z.short,'THB')}</b>`:''}</div>`;
+  return `<div class="dealer-bar"><b>ຕົວແທນ — ໃຊ້ລາຄາສົ່ງ</b>${sdDealer.tier?` <span class="tag-ws">${sdDealer.tier}</span>`:''}<br><span>ຍອດສັ່ງຂັ້ນຕ່ຳ</span> <b>${fmtIn(sdDealer.min,'THB')}</b>${z.short>0?` · <span>ຍັງຂາດ</span> <b>${fmtIn(z.short,'THB')}</b>`:''}${sdDealer.lotLeft>0?`<br><span>ລາຄາ A: ຍັງຂາດ</span> <b>${fmtIn(sdDealer.lotLeft,'THB')}</b>`:''}</div>`;
 }
 function render(){
   const cart=getCart(), root=document.getElementById('root');
