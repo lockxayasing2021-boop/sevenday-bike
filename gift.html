@@ -2,6 +2,7 @@
 <html lang="lo">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="sd-api.js?v=188"></script>
 <meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#e6e7e9">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <title>ຂອງຂວັນສະມາຊິກໃໝ່ — Sevenday Bike</title>
@@ -96,7 +97,7 @@ async function call(op,body){
 }
 async function load(){
   view='load'; draw();
-  const ref=location.hash.slice(1); let user=null; try{ user=JSON.parse(sessionStorage.getItem('sd_user')||'null'); }catch(_){}
+  const ref=location.hash.slice(1); let user=null; try{ user=sdUser.get(); }catch(_){}
   try{
     if(ref) card=await call('get',{ref});
     else if(user&&user.token){ card=await call('mine',{token:user.token}); if(!card){ location.replace('account.html'); return; } }

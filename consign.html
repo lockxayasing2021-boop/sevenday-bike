@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-<script src="sd-api.js"></script>
+<script src="sd-api.js?v=188"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -346,7 +346,7 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 <div class="cw-modal" id="cwModal" role="dialog" aria-modal="true"></div>
 
 <script src="i18n.js"></script>
-<script src="layout.js"></script>
+<script src="layout.js?v=188"></script>
 <script>
 /* ໜ້າຂອງຝາກຂາຍ (ດູຢ່າງດຽວ) — ຂໍ້ມູນຈາກ Edge Function consign-web (supabase/106)
  * ສະແດງສະເພາະ: ຊື່ · ເກຣດ · ໝາຍເຫດສະພາບ/ຕຳໜິ · ຮູບ · ລາຄາ · ປ້າຍ "ຂາຍແລ້ວ" (ບໍ່ມີ Serial / ຜູ້ຝາກ / ຄ່າຄອມ)
@@ -452,12 +452,12 @@ function openItem(code, keep) {
 function closeItem() { S.cur = null; $('cwModal').classList.remove('open'); $('cwModal').innerHTML = ''; document.body.style.overflow = ''; }
 
 
-/* ── ສັ່ງຊື້ (supabase/107): ຕ້ອງເຂົ້າລະບົບ · token ຈາກ sessionStorage 'sd_user' ── */
-const me = () => { try { const u = JSON.parse(sessionStorage.getItem('sd_user') || 'null'); return u && u.token ? u : null; } catch (_) { return null; } };
+/* ── ສັ່ງຊື້ (supabase/107): ຕ້ອງເຂົ້າລະບົບ · token ຈາກ sdUser (sd-api.js) ── */
+const me = () => { try { const u = sdUser.get(); return u && u.token ? u : null; } catch (_) { return null; } };
 async function cwPost(op, body) {
   const r = await fetch(CW_API + '?op=' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401) { sessionStorage.removeItem('sd_user'); location.href = 'login.html'; throw new Error('SESSION_EXPIRED'); }
+  if (r.status === 401) { sdUser.expire(body && body.token); throw new Error('SESSION_EXPIRED'); }
   if (!r.ok || !j.ok) throw new Error(j.message || tx('oErr'));
   return j;
 }

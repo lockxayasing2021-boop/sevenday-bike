@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-<script src="sd-api.js"></script>
+<script src="sd-api.js?v=188"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -272,7 +272,7 @@ const evtKip = n => '₭' + Math.round(Number(n) || 0).toLocaleString('en-US');
 const EVT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];   // ວັນທີແບບອັງກິດ: 13 Dec 2026
 const evtDate = ymd => { if (!ymd) return '-'; const [y,m,d] = ymd.split('-').map(Number); return `${d} ${EVT_MONTHS[m-1]} ${y}`; };
 const SIZES = ['XS','S','M','L','XL','2XL','3XL'];
-const user = (() => { try { return JSON.parse(sessionStorage.getItem('sd_user') || 'null'); } catch(_) { return null; } })();
+const user = (() => { try { return sdUser.get(); } catch(_) { return null; } })();
 
 let ev = null, step = 1, slipData = '';
 const eventId = new URLSearchParams(location.search).get('event_id') || new URLSearchParams(location.search).get('id');
@@ -503,7 +503,7 @@ function done(r, c){
 </script>
 <script src="i18n.js"></script>
 <script src="events-i18n.js"></script>
-<script src="layout.js"></script>
+<script src="layout.js?v=188"></script>
 <script src="sd-datepicker.js"></script>
 </body>
 </html>

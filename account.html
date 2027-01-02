@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-<script src="sd-api.js"></script>
+<script src="sd-api.js?v=188"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -423,7 +423,7 @@ main.wrap{padding-top:8px}
 
 
 <script src="i18n.js"></script>
-<script src="layout.js"></script>
+<script src="layout.js?v=188"></script>
 <script>
 
 function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທະບຽນແລ້ວ — ຈະສົ່ງໂປຣໂມຊັນໃຫ້ທາງອີເມວ'); }
@@ -432,8 +432,8 @@ function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທ
 <script>
 
 const $=id=>document.getElementById(id);
-const user=JSON.parse(sessionStorage.getItem('sd_user')||'null');
-if(!user) location.replace('login.html');
+const user=sdUser.get();
+if(!user) sdUser.login();
 let data={orders:[],repairs:[],points:user?.points||0}, tab='orders';
 $('uName').textContent=user?.name||''; $('uMeta').textContent=[user?.email,user?.phone].filter(Boolean).join(' · ');
 const d8=d=>{ try{ return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}); }catch(_){ return String(d).slice(0,10); } };
@@ -511,7 +511,7 @@ let corders=null, coErr={}, coBusy=false;
 async function coPost(op,body){
   const r=await fetch(CW_API+'?op='+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({token:user.token},body))});
   const j=await r.json().catch(()=>({}));
-  if(r.status===401){ sessionStorage.removeItem('sd_user'); location.replace('login.html'); throw new Error('SESSION_EXPIRED'); }
+  if(r.status===401){ sdUser.expire(user.token); throw new Error('SESSION_EXPIRED'); }
   if(!r.ok||!j.ok) throw new Error(j.message||co('bad'));
   return j;
 }
@@ -538,7 +538,7 @@ let payCfg=null, payState={}, payTimer=null;
 async function payPost(op,body){
   const r=await fetch(PAY_API+'?op='+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({token:user.token},body))});
   const j=await r.json().catch(()=>({}));
-  if(r.status===401){ sessionStorage.removeItem('sd_user'); location.replace('login.html'); throw new Error('SESSION_EXPIRED'); }
+  if(r.status===401){ sdUser.expire(user.token); throw new Error('SESSION_EXPIRED'); }
   if(!r.ok||!j.ok) throw new Error(j.message||cp('bad'));
   return j;
 }
@@ -818,10 +818,10 @@ async function loadCreator(){
   }catch(_){}
 }
 loadCreator();
-function logout(){ sessionStorage.removeItem('sd_user'); location.href='login.html'; }
+function logout(){ sdUser.clear(); location.href='login.html'; }
 async function load(){
   try{ const d=await apiPost('getCustomerOrders',{token:user.token}); data={orders:d.orders||[],repairs:d.repairs||[],points:d.points??user.points}; }
-  catch(e){ if(/SESSION_EXPIRED/.test(e.message)||!user.token){ sessionStorage.removeItem('sd_user'); location.replace('login.html'); return; } $('list').innerHTML=`<div class="empty"><b>ໂຫຼດຂໍ້ມູນບໍ່ໄດ້</b><p>${cesc(e.message)}</p><button class="btn btn-black" onclick="load()">ລອງອີກຄັ້ງ</button></div>`; return; }
+  catch(e){ if(/SESSION_EXPIRED/.test(e.message)||!user.token){ sdUser.expire(user.token); return; } $('list').innerHTML=`<div class="empty"><b>ໂຫຼດຂໍ້ມູນບໍ່ໄດ້</b><p>${cesc(e.message)}</p><button class="btn btn-black" onclick="load()">ລອງອີກຄັ້ງ</button></div>`; return; }
   render();
 }
 document.addEventListener('currencychange',()=>{ if(tab==='consign') renderConsign(); else if(tab==='corders') renderCOrders(); else if(tab==='creq'&&!crBusy) renderCReq(); else render(); });

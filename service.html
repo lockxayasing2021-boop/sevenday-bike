@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-<script src="sd-api.js"></script>
+<script src="sd-api.js?v=188"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -517,7 +517,7 @@ main.wrap{padding-top:8px}
 
 <script src="i18n.js"></script>
 <script src="site-defaults.js"></script>
-<script src="layout.js"></script>
+<script src="layout.js?v=188"></script>
 <script>
 
 function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທະບຽນແລ້ວ — ຈະສົ່ງໂປຣໂມຊັນໃຫ້ທາງອີເມວ'); }
@@ -588,7 +588,7 @@ renderServices(); loadSvcPrices();
 document.addEventListener('click', e => { const a = e.target.closest('[data-pick]'); if (a) pickPk(a.dataset.pick); });
 ['currencychange', 'langchange', 'siteconfig'].forEach(ev => document.addEventListener(ev, renderServices));
 const h=location.hash.replace('#',''); if(h && h !== 'book') pickPk(h);
-try{ const u=JSON.parse(sessionStorage.getItem('sd_user')||'null'); if(u){ $('bName').value=u.name||''; $('bPhone').value=u.phone||''; } }catch(_){}
+try{ const u=sdUser.get(); if(u){ $('bName').value=u.name||''; $('bPhone').value=u.phone||''; } }catch(_){}
 function err(id,b){ $(id).closest('.field').classList.toggle('invalid',b); return b; }
 /* ── ຄິວວ່າງ: ດຶງຈາກລະບົບ (ຊີດ RepairQueue + ງານໃນ POS) ── */
 const PER_NAME = { am: { lo: 'ເຊົ້າ', th: 'เช้า', en: 'Morning' }, pm: { lo: 'ບ່າຍ', th: 'บ่าย', en: 'Afternoon' }, ev: { lo: 'ແລງ', th: 'เย็น', en: 'Evening' } };
