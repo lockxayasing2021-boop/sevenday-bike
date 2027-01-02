@@ -377,7 +377,7 @@ function sdAddConsign(it){
    ບໍ່ເກັບລາຄາສົ່ງໄວ້ໃນເຄື່ອງ · ລູກຄ້າທົ່ວໄປໄດ້ຄຳຕອບ dealer:false ແລະ ໃຊ້ໜ້າເດີມທຸກຢ່າງ ── */
 const sdDealer = (function(){
   const KEY = 'sd_dealer', RK = 'sd_dealer_req', API = 'https://xukczixtojfmqhxepxwi.supabase.co/functions/v1/dealer-web';
-  const user = (() => { try { const u = JSON.parse(sessionStorage.getItem('sd_user') || 'null'); return u && u.token ? u : null; } catch (_) { return null; } })();
+  const user = (() => { try { const u = (window.sdUser ? sdUser.get() : JSON.parse(sessionStorage.getItem('sd_user') || 'null')); return u && u.token ? u : null; } catch (_) { return null; } })();
   const get = k => { try { return sessionStorage.getItem(k); } catch (_) { return null; } }, put = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (_) {} };
   const goods = () => getCart().filter(i => !i.consign).map(i => ({ sku: i.sku, qty: i.qty || 1 }));
   const D = { on: false, known: !!user && get(KEY) === user.token, err: '', q: {}, min: 0, terms: '', user };
@@ -488,7 +488,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     b.onclick=()=>setLang(b.dataset.lang);
   });
   sdPrefLabel();
-  try{ const u=JSON.parse(sessionStorage.getItem('sd_user')||'null'); if(u){ document.getElementById('accLink').href='account.html'; document.getElementById('accLabel').textContent=(u.name||'ບັນຊີ').split(' ')[0]; } }catch(_){}
+  try{ const u=window.sdUser?sdUser.get():JSON.parse(sessionStorage.getItem('sd_user')||'null'); if(u){ document.getElementById('accLink').href='account.html'; document.getElementById('accLabel').textContent=(u.name||'ບັນຊີ').split(' ')[0]; } }catch(_){}
   const q=new URLSearchParams(location.search).get('q'); if(q&&document.getElementById('q')) document.getElementById('q').value=q;
   updateCartCount(); applySite();
 });

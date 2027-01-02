@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-<script src="sd-api.js"></script>
+<script src="sd-api.js?v=188"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -331,6 +331,7 @@ main.wrap{padding-top:8px}
 .kind button{border:1px solid #555;padding:14px 12px;text-align:left;line-height:1.35}
 .kind button b{display:block;font-size:15px}.kind button small{color:#BDBDBD;font-size:13px}
 .kind button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}.kind button[aria-pressed=true] small{color:#444}
+.keep{display:flex;gap:10px;align-items:flex-start;min-height:44px;cursor:pointer;line-height:1.5}.keep input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:#000}.keep b{display:block;font-size:14px}.keep small{display:block;font-size:13px;opacity:.75}.side .keep input{accent-color:#fff}
 .cr-ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5}.cr-ok input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:#fff}
 @media (max-width:860px){.auth{grid-template-columns:1fr;gap:28px}}
 
@@ -352,6 +353,7 @@ main.wrap{padding-top:8px}
       <form class="stack" onsubmit="doLogin(event)">
         <div class="field"><label for="lEmail">ອີເມວ</label><input id="lEmail" type="email" autocomplete="email" required></div>
         <div class="field"><label for="lPass">ລະຫັດຜ່ານ</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+        <label class="keep" translate="no"><input type="checkbox" id="lKeep" checked><span><b data-keep="0"></b><small data-keep="1"></small></span></label>
         <button class="btn btn-black" id="lBtn">ເຂົ້າສູ່ລະບົບ</button>
       </form>
       <p style="font-size:14px;margin-top:14px">ລືມລະຫັດຜ່ານ? ຕິດຕໍ່ຮ້ານທາງ <a data-shop="whatsapp" style="text-decoration:underline;font-weight:700">WhatsApp</a></p>
@@ -374,6 +376,7 @@ main.wrap{padding-top:8px}
           <div class="field"><label for="rPass">ລະຫັດຜ່ານ (6 ໂຕຂຶ້ນໄປ)</label><input id="rPass" type="password" minlength="6" autocomplete="new-password" required></div>
           <div id="crBox" translate="no" hidden><div class="field"><label for="rLink" id="crLinkL"></label><input id="rLink" type="url" inputmode="url" placeholder="https://www.tiktok.com/@yourname"></div>
             <label class="cr-ok" style="margin-top:14px"><input type="checkbox" id="rOk"><span id="crOkL"></span></label></div>
+          <label class="keep" translate="no"><input type="checkbox" id="rKeep" checked><span><b data-keep="0"></b><small data-keep="1"></small></span></label>
           <button class="btn btn-white" style="border-radius:0;height:52px" id="rBtn">ສ້າງບັນຊີ</button>
         </form>
       </div>
@@ -403,7 +406,7 @@ main.wrap{padding-top:8px}
 
 
 <script src="i18n.js"></script>
-<script src="layout.js"></script>
+<script src="layout.js?v=188"></script>
 <script>
 
 function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທະບຽນແລ້ວ — ຈະສົ່ງໂປຣໂມຊັນໃຫ້ທາງອີເມວ'); }
@@ -412,7 +415,7 @@ function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທ
 <script>
 
 const $=id=>document.getElementById(id);
-if(sessionStorage.getItem('sd_user')) location.replace(location.hash==='#creator'?'creator.html':'account.html');
+if(sdUser.get()) location.replace(location.hash==='#creator'?'creator.html':'account.html');
 function showReg(){ $('regIntro').hidden=true; $('regForm').classList.add('on'); $('rName').focus(); }
 if(location.hash==='#register') showReg();
 function say(id,t){ $(id).hidden=false; $(id).textContent=t; }
@@ -421,7 +424,7 @@ async function doLogin(e){
   try{
     const d=await apiPost('loginCustomer',{email:$('lEmail').value.trim(),password:$('lPass').value});
     if(!d.ok) throw new Error(d.error||'ເຂົ້າສູ່ລະບົບບໍ່ສຳເລັດ');
-    sessionStorage.setItem('sd_user',JSON.stringify(d)); location.href=location.hash==='#creator'?'creator.html':'account.html';
+    sdUser.set(d,$('lKeep').checked); location.href=location.hash==='#creator'?'creator.html':(sdUser.back()||'account.html');
   }catch(err){ say('lMsg',err.message); b.disabled=false; b.textContent='ເຂົ້າສູ່ລະບົບ'; }
 }
 // ກາດຂູດສະມາຊິກໃໝ່ (POS 163): ຖາມວ່າມີກາດບໍ ບໍ່ເກີນ 6 ວິນາທີ — ຜິດພາດ = ໄປໜ້າບັນຊີຕາມປົກກະຕິ
@@ -455,6 +458,9 @@ async function crApply(token){
   try{ await fetch(SD_CR_API+'?op=apply',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,links:[$('rLink').value.trim()],consent:true})}); }catch(_){}
   return 'creator.html';
 }
+const KEEP_T={lo:['ຈື່ຂ້ອຍໄວ້ໃນເຄື່ອງນີ້ 30 ມື້','ຖ້າໃຊ້ເຄື່ອງຮ່ວມກັບຄົນອື່ນ ໃຫ້ເອົາຕິກອອກ'],th:['จำฉันไว้ในเครื่องนี้ 30 วัน','ถ้าใช้เครื่องร่วมกับคนอื่น ให้เอาติ๊กออก'],en:['Keep me signed in on this device for 30 days','Untick this on a shared device']};
+function keepDraw(){ const t=KEEP_T[sdLang()]||KEEP_T.lo; document.querySelectorAll('[data-keep]').forEach(e=>{ e.textContent=t[e.dataset.keep]; }); }
+keepDraw(); document.addEventListener('langchange',keepDraw);
 const ASK_T={
   msg:{lo:'ເບີນີ້ເປັນສະມາຊິກຮ້ານແລ້ວ. ທັກຮ້ານຈາກເບີນີ້ ຮ້ານຈະສົ່ງລິ້ງໃຫ້ຕັ້ງລະຫັດຜ່ານ ແຕ້ມ ແລະ ປະຫວັດເດີມຢູ່ຄົບ',th:'เบอร์นี้เป็นสมาชิกร้านแล้ว ทักร้านจากเบอร์นี้ ร้านจะส่งลิงก์ให้ตั้งรหัสผ่าน แต้มและประวัติเดิมอยู่ครบ',en:'This number is already a shop member. Message us from it and we\'ll send a link to set your password. Your points and history are kept.'},
   btn:{lo:'ຂໍລິ້ງທາງ WhatsApp',th:'ขอลิงก์ทาง WhatsApp',en:'Ask for the link on WhatsApp'} };
@@ -465,7 +471,7 @@ async function doReg(e){
     if(kind==='creator'){ if(!CR_LINK.test($('rLink').value.trim())) throw new Error(crT('badLink')); if(!$('rOk').checked) throw new Error(crT('needOk')); }
     const d=await apiPost('registerCustomer',{name:$('rName').value.trim(),phone:$('rPhone').value.trim(),email:$('rEmail').value.trim(),password:$('rPass').value});
     if(!d.ok) throw new Error(d.error);
-    sessionStorage.setItem('sd_user',JSON.stringify(d)); if(kind==='creator'){ location.href=await crApply(d.token); return; } location.href=(await hasGift(d.token))?'gift.html':'account.html';
+    sdUser.set(d,$('rKeep').checked); if(kind==='creator'){ location.href=await crApply(d.token); return; } location.href=(await hasGift(d.token))?'gift.html':(sdUser.back()||'account.html');
   }catch(err){
     // ເບີມີໃນລະບົບຮ້ານແລ້ວ → ຂໍລິ້ງເປີດບັນຊີຈາກຮ້ານ (POS 180)
     const old=err.message.startsWith('ເບີໂທນີ້ມີໃນລະບົບ'); say('rMsg',old?askT('msg'):err.message); $('rMsg').translate=!old; $('rAsk').hidden=!old;

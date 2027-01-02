@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-<script src="sd-api.js"></script>
+<script src="sd-api.js?v=188"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -302,7 +302,7 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 <main class="wrap cr" id="cr" translate="no"></main>
 
 <script src="i18n.js"></script>
-<script src="layout.js"></script>
+<script src="layout.js?v=188"></script>
 <script>
 /* ສ້າງລາຍໄດ້ກັບ Sevenday — Edge Function creator-web (POS supabase/178)
  * ອັດຕາ, ຄ່າຄອມ ແລະ ສະຖານະມາຈາກຖານຂໍ້ມູນ — ໜ້ານີ້ບໍ່ຄິດເງິນເອງ · ບໍ່ມີຂໍ້ມູນຜູ້ຊື້ */
@@ -330,12 +330,12 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const baht = n => '฿' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const day = d => new Date(d).toLocaleDateString('en-GB', { timeZone: 'Asia/Vientiane' });
-const user = (() => { try { const u = JSON.parse(sessionStorage.getItem('sd_user') || 'null'); return u && u.token ? u : null; } catch (_) { return null; } })();
+const user = (() => { try { const u = sdUser.get(); return u && u.token ? u : null; } catch (_) { return null; } })();
 let S = { d: null, err: '', busy: false, q: '', prods: null, edit: false };
 async function api(op, body) {
   let r, j;
   try { r = await fetch(SD_CR_API + '?op=' + op, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(user ? { token: user.token } : {}, body)) }); j = await r.json(); } catch (_) { throw { code: 'ERROR' }; }
-  if (r.status === 401) { sessionStorage.removeItem('sd_user'); location.replace('login.html#creator'); throw { code: 'ERROR' }; }
+  if (r.status === 401) { sdUser.expire(user && user.token, '#creator'); throw { code: 'ERROR' }; }
   if (!r.ok || !j.ok) throw { code: TX[j.code] ? j.code : 'ERROR' };
   return j;
 }

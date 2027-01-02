@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-<script src="sd-api.js"></script>
+<script src="sd-api.js?v=188"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -425,7 +425,7 @@ main.wrap{padding-top:8px}
 
 <script src="i18n.js"></script>
 <script src="site-defaults.js"></script>
-<script src="layout.js"></script>
+<script src="layout.js?v=188"></script>
 <script>
 
 function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທະບຽນແລ້ວ — ຈະສົ່ງໂປຣໂມຊັນໃຫ້ທາງອີເມວ'); }
@@ -459,7 +459,7 @@ function renderFilm(){
 }
 renderFilm();
 ['currencychange', 'langchange', 'siteconfig'].forEach(ev => document.addEventListener(ev, renderFilm));
-try{ const u=JSON.parse(sessionStorage.getItem('sd_user')||'null'); if(u){ $('fName').value=u.name||''; $('fPhone').value=u.phone||''; } }catch(_){}
+try{ const u=sdUser.get(); if(u){ $('fName').value=u.name||''; $('fPhone').value=u.phone||''; } }catch(_){}
 function err(id,b){ $(id).closest('.field').classList.toggle('invalid',b); return b; }
 async function send(e){
   e.preventDefault();

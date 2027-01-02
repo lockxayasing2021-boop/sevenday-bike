@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-<script src="sd-api.js"></script>
+<script src="sd-api.js?v=188"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -401,7 +401,7 @@ main.wrap{padding-top:8px}
 
 
 <script src="i18n.js?v=187"></script>
-<script src="layout.js?v=187"></script>
+<script src="layout.js?v=188"></script>
 <script>
 
 function subscribe(e){ e.preventDefault(); e.target.reset(); toast('ລົງທະບຽນແລ້ວ — ຈະສົ່ງໂປຣໂມຊັນໃຫ້ທາງອີເມວ'); }
@@ -466,7 +466,7 @@ function shipTxt(){ const el=$('shipTxt'); if(el) el.textContent=document.queryS
 document.querySelectorAll('[name=del]').forEach(r=>r.onchange=()=>{ $('addrBox').hidden=document.querySelector('[name=del]:checked').value==='ຮັບທີ່ຮ້ານ'; shipTxt(); payRule(); });
 
 if(coupon&&RW_RE.test(coupon)) rwLoad(coupon).then(renderSum).catch(e=>{ if(e.code==='CODE_INVALID'){ coupon=null; try{ sessionStorage.removeItem('sd_coupon'); }catch(_){} } });
-try{ const u=JSON.parse(sessionStorage.getItem('sd_user')||'null'); if(u){ $('name').value=u.name||''; $('phone').value=u.phone||''; $('email').value=u.email||''; $('loginHint').textContent='ເຂົ້າສູ່ລະບົບແລ້ວ — ຄຳສັ່ງຊື້ນີ້ຈະໄດ້ແຕ້ມສະສົມ'; } }catch(_){}
+try{ const u=sdUser.get(); if(u){ $('name').value=u.name||''; $('phone').value=u.phone||''; $('email').value=u.email||''; $('loginHint').textContent='ເຂົ້າສູ່ລະບົບແລ້ວ — ຄຳສັ່ງຊື້ນີ້ຈະໄດ້ແຕ້ມສະສົມ'; } }catch(_){}
 
 function setErr(id,bad){ $(id).closest('.field').classList.toggle('invalid',bad); return bad; }
 function validate(){

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="lo">
 <head>
-<script src="sd-api.js"></script>
+<script src="sd-api.js?v=188"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
@@ -297,7 +297,7 @@ button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
 <main class="wrap dw" id="dw" translate="no"></main>
 
 <script src="i18n.js"></script>
-<script src="layout.js?v=187"></script>
+<script src="layout.js?v=188"></script>
 <script>
 /* ໜ້າຕົວແທນ: ສະໝັກ, ສະຖານະ ແລະ ອໍເດີຂາຍສົ່ງ — Edge Function dealer-web (POS 175/181)
  * ການເລືອກຊື້ ແລະ ກະຕ່າ ໃຊ້ໜ້າຮ້ານດຽວກັບລູກຄ້າທົ່ວໄປ ລາຄາສົ່ງຂຶ້ນໃນ cart.html (sdDealer ໃນ layout.js) */
@@ -339,12 +339,12 @@ const tx = k => (TX[k] || {})[sdLang()] || (TX[k] || {}).lo || '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const baht = n => '฿' + Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
-if (!sdDealer.user) location.replace('login.html');
+if (!sdDealer.user) sdUser.login();
 try { sessionStorage.removeItem('sd_dealer_cart'); } catch (_) {}   // ກະຕ່າແຍກແບບເກົ່າ ບໍ່ໃຊ້ແລ້ວ
 let S = { me: null, orders: null, err: '', busy: false };
 async function api(op, body) {
   try { return await sdDealer.post(op, body); }
-  catch (e) { if (e.code === 'SESSION_EXPIRED') { sessionStorage.removeItem('sd_user'); location.replace('login.html'); } throw e; }
+  catch (e) { if (e.code === 'SESSION_EXPIRED') { sdUser.expire(sdDealer.user && sdDealer.user.token); } throw e; }
 }
 async function load() {
   S.err = ''; S.me = null; draw();
